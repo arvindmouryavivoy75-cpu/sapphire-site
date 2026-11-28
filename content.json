@@ -1,0 +1,957 @@
+{
+ "settings": {
+  "brand": "SAPPHIRE",
+  "city": "Mumbai",
+  "tagline": "One Destination. Every Generation. Endless Beauty.",
+  "phone": "+91 98676 91385",
+  "whatsapp": "919867691385",
+  "email": "hello.sapphireindia@gmail.com",
+  "instagram": "https://www.instagram.com/_sapphire.india/",
+  "facebook": "https://www.facebook.com/",
+  "siteUrl": "https://sapphireforme.com",
+  "formKey": "",
+  "announcement": "Now booking bridal & festive-season appointments across Mumbai — limited dates, book early.",
+  "announcementOn": true,
+  "hours": [
+   "Tuesday – Saturday: 10:00 AM – 8:30 PM (By Appointment)",
+   "Sunday: 11:00 AM – 7:30 PM (By Appointment)",
+   "Monday & Early Bridal Calls: By Advance Coordinated Appointment"
+  ],
+  "areas": [
+   "South Mumbai",
+   "Bandra – Khar – Santacruz",
+   "Andheri – Juhu – Versova",
+   "Goregaon – Malad",
+   "Kandivali – Borivali",
+   "Powai – Ghatkopar – Chembur"
+  ]
+ },
+ "stats": [
+  {
+   "n": "10",
+   "l": "Specialized Departments"
+  },
+  {
+   "n": "All Ages",
+   "l": "Women, Men & Kids"
+  },
+  {
+   "n": "Mumbai",
+   "l": "Appointment & Home-Service"
+  },
+  {
+   "n": "Lakmé",
+   "l": "Certified Founder"
+  }
+ ],
+ "process": [
+  {
+   "t": "Enquire",
+   "d": "Message us on WhatsApp, call, or send the request form with your date, occasion and Mumbai location."
+  },
+  {
+   "t": "Consult",
+   "d": "We listen first — outfit, skin tone, jewellery, timeline — and share a look plan made for you."
+  },
+  {
+   "t": "Confirm",
+   "d": "Your request is reviewed and confirmed once availability, location and arrangements are approved."
+  },
+  {
+   "t": "Glow",
+   "d": "Your dedicated artists arrive prepared, on time, and unhurried. You just enjoy the celebration."
+  }
+ ],
+ "services": [
+  {
+   "id": 1,
+   "slug": "makeup-makeovers",
+   "title": "Makeup & Makeovers",
+   "shortTitle": "Makeup & Makeovers",
+   "eyebrow": "Department 01",
+   "shortDescription": "Luminous, skin-first transformations crafted for Indian complexions—from understated daytime poise to red-carpet and festive glamour.",
+   "fullDescription": "At SAPPHIRE, makeup is never a mask; it is a refined celebration of your bone structure, skin tone, and personal expression. Our senior artists blend breathable luxury formulations with modern Indian artistry so every finish photographs effortlessly in daylight, candlelit venues, and high-definition cinema.",
+   "philosophyNote": "Tailored undertone matching, luminous skin preparation, and long-wear precision built for Mumbai humidity and multi-hour celebrations.",
+   "image": "img/work-golden-saree.webp",
+   "idealFor": [
+    "Women & Young Adults",
+    "Bridesmaids & Mothers",
+    "Parties & Galas",
+    "Editorial & Portraits"
+   ],
+   "galleryCategory": "Party & Occasion Makeup",
+   "offerings": [
+    {
+     "groupTitle": "Signature Makeup Experiences",
+     "items": [
+      "Soft Glam & Minimal Luminous Makeup",
+      "Reception, Cocktail & Red-Carpet Glam",
+      "Traditional Festive & Pooja Looks",
+      "HD & Airbrush Finish Applications"
+     ]
+    },
+    {
+     "groupTitle": "Personalised Artistry",
+     "items": [
+      "Complete Image Makeover Consultations",
+      "Sangeet & Mehendi Colour-Story Eyes",
+      "Mature Skin & Mother-of-the-Bride Radiance",
+      "Individual Lash Customisation & Brow Framing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "slug": "hair-styling-hair-art",
+   "title": "Hair Styling & Hair Art",
+   "shortTitle": "Hair Styling & Hair Art",
+   "eyebrow": "Department 02",
+   "shortDescription": "Sculpted chignons, fresh floral gajra weaves, effortless Hollywood waves, and architectural braids tailored to every ensemble.",
+   "fullDescription": "Whether anchoring a heritage Kanjeevaram drape with heirloom jadau pins or shaping fluid waves for a modern cocktail gown, our hair artists craft silhouettes that hold gracefully through dancing, humidity, and veil transitions.",
+   "philosophyNote": "Customised volume, jewellery-balanced structure, and bespoke fresh-floral or metallic hair accents.",
+   "image": "img/work-crimson-hair-art.webp",
+   "idealFor": [
+    "Brides & Bridesmaids",
+    "Cocktail & Reception",
+    "Festive Gatherings",
+    "Every Age Group"
+   ],
+   "galleryCategory": "Hair Art",
+   "offerings": [
+    {
+     "groupTitle": "Traditional & Heritage Hair Art",
+     "items": [
+      "Classic & Modern Low Chignons with Fresh Mogra Gajra",
+      "South Indian & Maharashtrian Jada Braids",
+      "Maang Tikka, Passa & Matha Patti Anchoring",
+      "Veil & Dupatta Pin-Setting Architecture"
+     ]
+    },
+    {
+     "groupTitle": "Contemporary & Red-Carpet Styling",
+     "items": [
+      "Soft Hollywood & Textured Beach Waves",
+      "Sleek Sculpted Ponytails & Editorial Wet Looks",
+      "Bohemian Fishtail & Floral Crown Braids",
+      "Precision Blowouts & Gloss Finishing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "slug": "nail-art-creativity",
+   "title": "Nail Art & Nail Creativity",
+   "shortTitle": "Nail Art & Nail Creativity",
+   "eyebrow": "Department 03",
+   "shortDescription": "Bespoke manicure artistry—from pearlescent bridal French tips and gold leaf accents to sapphire-toned sculptural extensions.",
+   "fullDescription": "Your hands tell a story through every blessing, ring exchange, and mehendi photograph. SAPPHIRE’s nail studio pairs medical-grade hygiene with fine miniature artistry, creating wearable luxury tailored to your outfit palette and jewellery metals.",
+   "philosophyNote": "Hand-painted micro-artistry, breathable builder gels, and jewellery-coordinated finishes.",
+   "image": "img/service-nails.webp",
+   "idealFor": [
+    "Brides & Engagement",
+    "Festive Celebrations",
+    "Everyday Luxury",
+    "Teens & Bridesmaids"
+   ],
+   "galleryCategory": "Nail Art",
+   "offerings": [
+    {
+     "groupTitle": "Luxury Nail Enhancements",
+     "items": [
+      "Soft Gel & BIAB Natural Nail Strengthening",
+      "Custom-Shaped Sculpted Gel Extensions",
+      "Signature French, Ombré & Chrome Glaze",
+      "Press-On Couture Bridal Nail Sets (Reusable)"
+     ]
+    },
+    {
+     "groupTitle": "Artistic & Bridal Detailing",
+     "items": [
+      "24K Gold Foil, Pearl & Kundan-Inspired Micro Art",
+      "Custom Motif Matching to Lehenga Embroidery",
+      "Luxury Spa Manicure & Cuticle Restoration",
+      "Gentle Kids-Safe Festive Nail Polish Art"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "slug": "mehendi-art-design",
+   "title": "Mehendi Art & Design",
+   "shortTitle": "Mehendi Art & Design",
+   "eyebrow": "Department 04",
+   "shortDescription": "Organic, deep-staining henna crafted into intricate Rajasthani motifs, contemporary minimalist trails, and bespoke bridal storytelling.",
+   "fullDescription": "SAPPHIRE elevates traditional mehendi into bespoke wearable art. Using 100% natural, essential-oil-infused Rajasthani henna mixed fresh in-house, our artists compose symmetrical heritage patterns, personalised couple motifs, or delicate modern Arabic vines with guaranteed rich colour development.",
+   "philosophyNote": "Skin-safe organic cones, razor-fine detailing, and deeply personalised ceremonial storytelling.",
+   "image": "img/work-mehendi-bridal-forearms.webp",
+   "idealFor": [
+    "Brides & Grooms",
+    "Mehendi Ceremonies",
+    "Karwa Chauth & Teej",
+    "Family & Guests"
+   ],
+   "galleryCategory": "Mehendi",
+   "offerings": [
+    {
+     "groupTitle": "Bridal & Ceremonial Mehendi",
+     "items": [
+      "Full Bridal Hands & Feet Storytelling Mehendi",
+      "Custom Portraits, Monograms & Wedding Motifs",
+      "Heritage Rajasthani, Marwari & Mandala Designs",
+      "Minimalist Groom Lucky-Charm & Wrist Accents"
+     ]
+    },
+    {
+     "groupTitle": "Guest & Festive Collections",
+     "items": [
+      "Contemporary Arabic & Architectural Jewellery Trails",
+      "Bridesmaid & Family Mehendi Lounge Team",
+      "Karwa Chauth, Diwali & Eid Special Bookings",
+      "Natural Aftercare Balm & Stain-Deepening Guide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "slug": "boutique-fashion-creativity",
+   "title": "Boutique & Fashion Creativity",
+   "shortTitle": "Boutique & Fashion Creativity",
+   "eyebrow": "Department 05",
+   "shortDescription": "Couture saree and dupatta draping, trousseau curation, jewellery harmonising, and expressive occasion wardrobe styling.",
+   "fullDescription": "Great makeup and hair reach true perfection only when harmonised with silhouette, drape, and heirloom jewellery. Our boutique fashion stylists oversee crisp saree pleating, multi-dupatta bridal pinning, outfit coordination for families, and bespoke styling advice for every celebration.",
+   "philosophyNote": "Where textile heritage meets modern silhouette balance—crafted for effortless movement and regal posture.",
+   "image": "img/work-boutique-lehenga.webp",
+   "idealFor": [
+    "Brides & Trousseau",
+    "Family Coordination",
+    "Saree & Lehenga Draping",
+    "Milestone Events"
+   ],
+   "galleryCategory": "Fashion & Creative Looks",
+   "offerings": [
+    {
+     "groupTitle": "Master Draping & Silhouette Craft",
+     "items": [
+      "Double-Dupatta Bridal Lehenga Draping & Pinning",
+      "Regional Saree Draping (Bengali, Nauvari, Gujarati, South Indian)",
+      "Pre-Pleating & Box-Folding Trousseau Service",
+      "Modern Fusion & Indo-Western Cape Drapes"
+     ]
+    },
+    {
+     "groupTitle": "Curated Fashion & Jewellery Styling",
+     "items": [
+      "Heirloom Jewellery & Neckline Harmonising",
+      "Family Colour-Palette & Theme Coordination",
+      "Accessory & Clutch Pairing Guidance",
+      "Pre-Event Wardrobe Fitting & Finishing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "slug": "beauty-enhancement-finishing",
+   "title": "Beauty Enhancement & Finishing",
+   "shortTitle": "Beauty Enhancement & Finishing",
+   "eyebrow": "Department 06",
+   "shortDescription": "Pre-event radiance facials, precision brow architecture, lash lifts, and silky skin-finishing rituals for an effortless lit-from-within glow.",
+   "fullDescription": "True elegance begins beneath makeup. Our Beauty Enhancement & Finishing studio focuses on calm, non-invasive radiance rituals, sculpted brow framing, and pre-occasion skin polishing that leave complexions hydrated, smooth, and naturally luminous.",
+   "philosophyNote": "Gentle, results-driven prep designed to make skin glow naturally—with or without makeup.",
+   "image": "img/service-beauty.webp",
+   "idealFor": [
+    "Pre-Bridal Prep",
+    "Men & Women",
+    "Milestone Portraits",
+    "Everyday Self-Care"
+   ],
+   "galleryCategory": "Party & Occasion Makeup",
+   "offerings": [
+    {
+     "groupTitle": "Radiance & Skin Finishing",
+     "items": [
+      "Glass-Skin Hydration & Brightening Rituals",
+      "Pre-Makeup Lymphatic Glow Facial",
+      "Neck, Back & Arm Event Illuminating Polish",
+      "Gentle Detanning & Soothing Botanical Masks"
+     ]
+    },
+    {
+     "groupTitle": "Precision Feature Enhancement",
+     "items": [
+      "Architectural Brow Shaping & Lamination",
+      "Natural Lash Lift & Keratin Conditioning",
+      "Lip Hydration & Satin Buffing Treatment",
+      "Pre-Wedding 4-Week Glow Timeline Planning"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "slug": "mens-styling-groom-enhancement",
+   "title": "Men's Styling & Groom Enhancement",
+   "shortTitle": "Men's & Groom Styling",
+   "eyebrow": "Department 07",
+   "shortDescription": "Refined grooming, crisp beard sculpting, subtle camera-ready complexion balancing, safa tying, and regal groom finishing.",
+   "fullDescription": "Modern Indian grooms and gentlemen deserve bespoke attention that looks effortlessly sharp in person and completely undetectable in 4K wedding films. From skin hydration and under-eye brightening to precision hair architecture and royal safa/turban styling, SAPPHIRE delivers understated masculine luxury.",
+   "philosophyNote": "Natural, matte, camera-friendly enhancement—zero cakey finish, 100% confident polish.",
+   "image": "img/service-groom.webp",
+   "idealFor": [
+    "Grooms",
+    "Best Men & Brothers",
+    "Fathers of Bride/Groom",
+    "Corporate & Formal Events"
+   ],
+   "galleryCategory": "Groom Styling",
+   "offerings": [
+    {
+     "groupTitle": "Groom & Gentleman Grooming",
+     "items": [
+      "Signature Haircut, Sculpted Styling & Texture Control",
+      "Precision Beard Shaping & Hot-Towel Ritual",
+      "Invisible Camera-Ready Skin & Under-Eye Correction",
+      "Anti-Shine Matte Finishing for Outdoor Baraats"
+     ]
+    },
+    {
+     "groupTitle": "Ceremonial Dressing & Coordination",
+     "items": [
+      "Royal Safa / Pagdi Tying & Kalgi Pinning",
+      "Sherwani Shawl & Pocket-Square Styling",
+      "Groom Squad & Fathers Group Styling",
+      "Hand & Nail Clean Grooming Manicure"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "slug": "kids-creative-styling",
+   "title": "Kids' Creative Styling",
+   "shortTitle": "Kids' Creative Styling",
+   "eyebrow": "Department 08",
+   "shortDescription": "Gentle, cheerful, child-safe hair artistry, miniature mehendi, festive dress styling, and celebratory looks for young stars.",
+   "fullDescription": "Children bring pure joy to every family celebration. SAPPHIRE’s artists work with patience, warmth, and hypoallergenic, kid-safe products to create playful braids, soft floral crowns, dapper little-gentleman styling, and cute miniature mehendi—so young guests feel celebrated and comfortable all day.",
+   "philosophyNote": "100% skin-gentle products, quick & joyful sessions, and fuss-free comfort for active little ones.",
+   "image": "img/service-kids.webp",
+   "idealFor": [
+    "Flower Girls & Ring Bearers",
+    "Birthday Celebrations",
+    "Family Weddings",
+    "School & Cultural Functions"
+   ],
+   "galleryCategory": "Kids' Styling",
+   "offerings": [
+    {
+     "groupTitle": "Little Princess & Festive Girls",
+     "items": [
+      "Soft Braids, Bubble Ponytails & Fresh Floral Wreaths",
+      "Child-Safe Shimmer, Lip Balm & Pastel Nail Art",
+      "Mini Lehenga & Saree-Gown Comfort Draping",
+      "Cute Wrist & Palm Mini Mehendi Motifs"
+     ]
+    },
+    {
+     "groupTitle": "Young Gentlemen & Celebrations",
+     "items": [
+      "Neat Festive Hair Styling for Boys",
+      "Mini Safa & Kurta Pocket-Square Coordination",
+      "Birthday Party & Fancy Theme Creative Looks",
+      "Family Photo-Ready Finishing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "slug": "bridal-wedding-styling-packages",
+   "title": "Bridal & Wedding Styling Packages",
+   "shortTitle": "Bridal & Wedding Packages",
+   "eyebrow": "Department 09",
+   "shortDescription": "End-to-end luxury wedding styling spanning Roka, Haldi, Mehendi, Sangeet, Wedding Pheras, Reception, and entire family entourages.",
+   "fullDescription": "Your wedding is a multi-day tapestry of traditions, emotions, and unforgettable photographs. SAPPHIRE offers a dedicated Bridal Concierge team covering every ceremony look—from sunlit floral Haldi radiance to regal Phera grandeur and glamorous Reception transformation—alongside seamless bridesmaid, groom, and family styling.",
+   "philosophyNote": "Bespoke multi-ceremony lookboards, dedicated trial sessions, and calm on-location or studio execution.",
+   "image": "img/work-crimson-saree-drape.webp",
+   "idealFor": [
+    "Brides & Grooms",
+    "Destination & Mumbai Weddings",
+    "Bridesmaids & Siblings",
+    "Both Families"
+   ],
+   "galleryCategory": "Bridal Makeup",
+   "offerings": [
+    {
+     "groupTitle": "Complete Bridal Journey",
+     "items": [
+      "Private Bridal Lookbook Consultation & Trial",
+      "Haldi, Mehendi, Sangeet, Pheras & Reception Looks",
+      "Bridal Hair Art, Draping & Jewellery Coordination",
+      "Bridal Nail Art & Full Storytelling Mehendi"
+     ]
+    },
+    {
+     "groupTitle": "Entourage & Family Experience",
+     "items": [
+      "Groom Styling & Baraat Finishing",
+      "Bridesmaids & Groomsmen Coordinated Squads",
+      "Mothers, Grandmothers & Sibling Styling",
+      "On-Venue Destination & Mumbai Hotel Teams"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "slug": "creative-looks-special-occasions",
+   "title": "Creative Looks & Special Occasions",
+   "shortTitle": "Creative & Special Looks",
+   "eyebrow": "Department 10",
+   "shortDescription": "Avant-garde editorial artistry, metallic accents, thematic celebrations, maternity shoots, and milestone portrait transformations.",
+   "fullDescription": "When an occasion calls for daring imagination—be it an editorial fashion shoot, milestone anniversary, baby shower, cocktail theme night, or stage performance—SAPPHIRE’s creative directors craft bespoke concept looks uniting colour, texture, hair sculpture, and wardrobe flair.",
+   "philosophyNote": "Boundless artistic expression guided by high-fashion discipline and refined aesthetic balance.",
+   "image": "img/work-festive-portrait.webp",
+   "idealFor": [
+    "Fashion & Portfolio Shoots",
+    "Maternity & Baby Showers",
+    "Milestone Birthdays",
+    "Themed Galas"
+   ],
+   "galleryCategory": "Fashion & Creative Looks",
+   "offerings": [
+    {
+     "groupTitle": "Editorial & Conceptual Artistry",
+     "items": [
+      "Graphic Liner, Sapphire & Metallic Statement Eyes",
+      "Sculptural Hair Architecture & Gloss Wet Looks",
+      "High-Fashion Portfolio & Brand Campaign Styling",
+      "Custom Concept Moodboarding & Visual Direction"
+     ]
+    },
+    {
+     "groupTitle": "Milestone & Life Celebrations",
+     "items": [
+      "Maternity Shoot Soft Goddess Styling",
+      "25th & 50th Anniversary Couple Transformations",
+      "Sangeet Stage & Dance Performance Looks",
+      "Festival & Gala Showstopper Styling"
+     ]
+    }
+   ]
+  }
+ ],
+ "gallery": [
+  {
+   "id": "gal-1",
+   "title": "Royal Sapphire & Gold Bridal Portrait",
+   "category": "Bridal Makeup",
+   "subtitle": "Luminous Dewy Skin & Kundan Heritage Coordination",
+   "image": "img/hero-bridal.webp",
+   "details": "Signature soft-sculpted complexion paired with champagne shimmer lids, balanced kundan necklace framing, and sleek bridal hair structure."
+  },
+  {
+   "id": "gal-2",
+   "title": "Crimson Maharanis Phera Look",
+   "category": "Bridal Makeup",
+   "subtitle": "Classic Bridal Wing & Antique Polki Styling",
+   "image": "img/service-bridal.webp",
+   "details": "Timeless Indian bridal artistry with crisp winged liner, velvet rose lips, and securely anchored matha patti and double-dupatta drape."
+  },
+  {
+   "id": "gal-3",
+   "title": "Sunlit Marigold Haldi Radiance",
+   "category": "Bridal Makeup",
+   "subtitle": "Fresh Floral Jewellery & Sheer Botanical Glow",
+   "image": "img/bridal-haldi.webp",
+   "details": "Water-resistant sunlit glow crafted for daytime Haldi festivities, complemented by handcrafted mogra and marigold floral accents."
+  },
+  {
+   "id": "gal-4",
+   "title": "Golden Silk Saree & Festive Radiance",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Luminous Complexion, Soft Waves & Gold Jewellery Pairing",
+   "image": "img/work-golden-saree.webp",
+   "details": "Real SAPPHIRE occasion transformation pairing radiant skin-first makeup and soft textured waves with classic golden silk saree draping and heritage gold jewellery."
+  },
+  {
+   "id": "gal-5",
+   "title": "Folk Couture Lehenga & Oxidised Styling",
+   "category": "Fashion & Creative Looks",
+   "subtitle": "Signature Dupatta Draping & Coordinated Silver Jewellery",
+   "image": "img/work-boutique-lehenga.webp",
+   "details": "Full-length festive boutique look featuring crisp Gujarati-inspired dupatta pleating, folk-art lehenga silhouette, maang tikka framing, and oxidised silver accessories."
+  },
+  {
+   "id": "gal-6",
+   "title": "Navratri Artistry & Folk Bindi Detailing",
+   "category": "Fashion & Creative Looks",
+   "subtitle": "Handcrafted Bindi Motifs, Kohl Eyes & Shell Bangles",
+   "image": "img/work-festive-portrait.webp",
+   "details": "Close-up of SAPPHIRE’s creative festive styling—combining fine geometric bindi art, soft berry-rose lips, oxidised choker layering, and effortless half-up waves."
+  },
+  {
+   "id": "gal-7",
+   "title": "Candlelit Reception Glamour",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Soft Smoky Eyes & Hollywood Waves",
+   "image": "img/bridal-reception.webp",
+   "details": "Evening sophistication blending dimensional champagne-bronze eyes, glowing collarbones, and cascading evening waves."
+  },
+  {
+   "id": "gal-8",
+   "title": "Blush Bridesmaid Elegance",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Pastel Glow & Pearl-Pinned Chiffon Drape",
+   "image": "img/gallery-party.webp",
+   "details": "Fresh, youthful bridesmaid look featuring rose-tinted cheeks, luminous highlight, and delicate pearl hairpins."
+  },
+  {
+   "id": "gal-17",
+   "title": "Heritage Gold Temple Jewellery & Silk Look",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Kohl-Rimmed Eyes, Coral Lip & Soft Sculpted Waves",
+   "image": "img/work-festive-gold-closeup.webp",
+   "details": "SAPPHIRE festive styling featuring balanced kohl definition, fresh coral-rose lips, delicate stone bindi, and layered temple gold jewellery."
+  },
+  {
+   "id": "gal-18",
+   "title": "Classic Golden Silk Saree Draping",
+   "category": "Fashion & Creative Looks",
+   "subtitle": "Crisp Saree Pleating, Layered Waves & Festive Polish",
+   "image": "img/work-saree-draping.webp",
+   "details": "Tailored golden silk saree draping with structured pallu pinning, voluminous dark waves, and traditional gold bangle coordination."
+  },
+  {
+   "id": "gal-19",
+   "title": "Luminous Evening Glam & Sapphire Nails",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Champagne Shimmer Eyes, Dewy Glow & Bold Blue Manicure",
+   "image": "img/work-evening-glam.webp",
+   "details": "Modern evening look crafted with luminous cheekbone highlight, soft champagne-smoky lids, berry-satin lips, and deep sapphire blue nail polish."
+  },
+  {
+   "id": "gal-20",
+   "title": "Textured Crimson Saree Low Bun",
+   "category": "Hair Art",
+   "subtitle": "Ribbon-Woven Sculpted Updo & Soft Face Tendrils",
+   "image": "img/work-crimson-hair-art.webp",
+   "details": "Back-profile hair artistry featuring a voluminous black-ribbon textured chignon paired with wispy face-framing strands and embroidered crimson saree styling."
+  },
+  {
+   "id": "gal-21",
+   "title": "Ruby Shimmer Eyes & Classic Red Lip",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Festive Crimson Saree Glam & Pearl Choker Pairing",
+   "image": "img/work-crimson-bridal-makeup.webp",
+   "details": "Radiant festive makeup uniting ruby-toned eyelid shimmer, crisp winged liner, dewy skin highlight, bold red lips, traditional bindi, and red-gold bangles."
+  },
+  {
+   "id": "gal-22",
+   "title": "Festive Folk Artistry & Silver Jewellery",
+   "category": "Fashion & Creative Looks",
+   "subtitle": "Geometric Kohl Bindi, Plum Lips & Shell Bangles",
+   "image": "img/work-folk-makeover.webp",
+   "details": "Expressive folk-inspired makeover highlighting hand-drawn geometric bindi and collarbone motifs, luminous plum-mauve lips, half-up braided hair, and oxidised silver accessories."
+  },
+  {
+   "id": "gal-23",
+   "title": "Half-Up Curls, Berry Satin Lip & Sapphire Nails",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Soft Evening Radiance, Pearl Layering & Blue Manicure",
+   "image": "img/work-evening-portrait-sapphire.webp",
+   "details": "Refined evening makeover pairing warm glowing skin, fluttery lashes, satin berry-terracotta lips, and glossy half-up curls with deep sapphire-blue nail accents."
+  },
+  {
+   "id": "gal-24",
+   "title": "Champagne-Smoky Shimmer Eye Artistry",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Dimensional Metallic Lids & Luminous Skin Prep",
+   "image": "img/work-shimmer-eye-glam.webp",
+   "details": "Close-up look highlighting blended champagne-charcoal shimmer eyeshadow, soft brow architecture, luminous cheek glow, and effortless wavy hair framing."
+  },
+  {
+   "id": "gal-25",
+   "title": "Scalloped Crimson Saree Bridal Look",
+   "category": "Bridal Makeup",
+   "subtitle": "Ruby Eye Shimmer, Sculpted Bun & Chooda Coordination",
+   "image": "img/work-crimson-saree-drape.webp",
+   "details": "Complete bridal-festive silhouette uniting a scalloped gold-embroidered crimson saree drape, Kundan necklace pairing, ribbon-textured low bun, and ruby-toned makeup."
+  },
+  {
+   "id": "gal-26",
+   "title": "Coral-Gold Shimmer Eye & Ivory Saree Look",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Warm Sunset Lid, Gold Liner Accent & Flowing Curls",
+   "image": "img/work-ivory-saree-eye-art.webp",
+   "details": "Close-up eye artistry blending vibrant coral-terracotta shimmer with a crisp gold lash-line accent, crimson satin lips, crystal floral necklace, and ivory-gold brocade draping."
+  },
+  {
+   "id": "gal-27",
+   "title": "Graceful Ivory Silk Saree & Mature Skin Radiance",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Natural Satin Complexion, Crimson Lip & Soft Waves",
+   "image": "img/work-ivory-saree-portrait.webp",
+   "details": "Poised, comfortable occasion styling celebrating mature elegance—featuring breathable glowing complexion prep, balanced berry-red lips, half-up waves, and crystal choker coordination."
+  },
+  {
+   "id": "gal-28",
+   "title": "Fresh Mogra Half-Up Hair & Festive Silk Glow",
+   "category": "Hair Art",
+   "subtitle": "Traditional Jasmine Gajra, Kohl Eyes & Gold Jhumkas",
+   "image": "img/work-mogra-halfup-festive.webp",
+   "details": "Sleek pinned half-up hairstyle adorned with fresh white mogra blossoms, paired with luminous festive skin, classic kohl liner, double bindi, and yellow-green silk saree styling."
+  },
+  {
+   "id": "gal-29",
+   "title": "Fairy-Tale Princess Tiara & Floral Curls",
+   "category": "Kids' Styling",
+   "subtitle": "Pearl-Butterfly Crown, Child-Safe Shimmer & Lace Gown",
+   "image": "img/work-kids-princess-smile.webp",
+   "details": "Joyful birthday princess styling featuring a pearl-and-butterfly tiara, floral-woven golden curls, delicate pearl choker, and gentle child-safe pink eye shimmer and lip tint."
+  },
+  {
+   "id": "gal-30",
+   "title": "Rose Princess Satin Gloves & Braid Styling",
+   "category": "Kids' Styling",
+   "subtitle": "Blossom-Accented Curls, Satin Bow Gown & Soft Blush",
+   "image": "img/work-kids-princess-gloves.webp",
+   "details": "Complete little-princess costume finishing with pink satin bow gloves, woven flower hair accents, comfortable tiara pinning, and soft kid-friendly pastel glow."
+  },
+  {
+   "id": "gal-31",
+   "title": "Playful Princess Crown & Party Makeover",
+   "category": "Kids' Styling",
+   "subtitle": "Themed Birthday Dress-Up & Gentle Kids’ Hair Art",
+   "image": "img/work-kids-princess-tiara.webp",
+   "details": "Charming fairy-tale celebration look crafted for young guests—balancing festive sparkle, secure hair styling, and complete comfort throughout party play."
+  },
+  {
+   "id": "gal-32",
+   "title": "Ivory Embroidered Lehenga & Rose Shimmer Glam",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Dewy Complexion, Winged Liner & Crystal Jhumka Pairing",
+   "image": "img/work-ivory-lehenga-glam-1.webp",
+   "details": "Soft occasion look featuring luminous rose-coral shimmer eyeshadow, crisp winged liner, glossy berry lips, crystal choker & jhumkas, and embroidered ivory lehenga draping."
+  },
+  {
+   "id": "gal-33",
+   "title": "Pastel Lehenga Soft Waves & Baby’s Breath Accents",
+   "category": "Hair Art",
+   "subtitle": "Half-Up Floral Styling & Luminous Sangeet Glow",
+   "image": "img/work-ivory-lehenga-glam-2.webp",
+   "details": "Romantic half-up curled waves accented with delicate baby’s breath blossoms, paired with rose-pink shimmer lids, crystal tassel choli styling, and rose-red bangles."
+  },
+  {
+   "id": "gal-34",
+   "title": "Full-Length Rose Princess Gown & Tiara Look",
+   "category": "Kids' Styling",
+   "subtitle": "Satin Bow Dress, Floral Braid & Gentle Kids’ Makeup",
+   "image": "img/work-kids-princess-full.webp",
+   "details": "Complete fairy-tale birthday transformation showcasing the full rose-pink lace and satin bow gown, pearl-butterfly tiara, woven flower braid, and satin gloves."
+  },
+  {
+   "id": "gal-9",
+   "title": "Sculpted Mogra Chignon",
+   "category": "Hair Art",
+   "subtitle": "Fresh Jasmine Gajra & Gold Hairpin Architecture",
+   "image": "img/service-hair.webp",
+   "details": "Intricate low-textured bridal bun interwoven with fresh white mogra blossoms and heirloom gold hair accessories."
+  },
+  {
+   "id": "gal-10",
+   "title": "Sapphire & Champagne Micro Nail Art",
+   "category": "Nail Art",
+   "subtitle": "Pearlescent Ivory Base with Gold Leaf Accents",
+   "image": "img/service-nails.webp",
+   "details": "Bespoke soft-gel almond nails finished with hand-painted sapphire tips and 24K gold-foil shimmer details."
+  },
+  {
+   "id": "gal-11",
+   "title": "Heritage Lotus Bridal Mehendi",
+   "category": "Mehendi",
+   "subtitle": "Organic Rajasthani Henna with Intricate Paisley Motifs",
+   "image": "img/service-mehendi.webp",
+   "details": "Fine-line bridal mehendi crafted with fresh organic henna, featuring symmetrical lotus mandalas and delicate finger filigree."
+  },
+  {
+   "id": "gal-35",
+   "title": "Symmetrical Peacock & Jaali Palm Mehendi",
+   "category": "Mehendi",
+   "subtitle": "Mirror Peacock Motifs, Floral Wrist Arches & Grid Fingers",
+   "image": "img/work-mehendi-peacock-palms.webp",
+   "details": "Hand-drawn symmetrical bridal mehendi featuring detailed peacock curves across both palms, scalloped floral wrist cuffs, and crisp criss-cross jaali finger work."
+  },
+  {
+   "id": "gal-36",
+   "title": "Architectural Jharokha & Peacock Forearm Mehendi",
+   "category": "Mehendi",
+   "subtitle": "Palace Arch Framing, Jhumka Drops & Fine Mandala Borders",
+   "image": "img/work-mehendi-architectural-peacock.webp",
+   "details": "Intricate forearm-to-palm composition showcasing an arched palace jharokha framing a peacock centrepiece, delicate hanging jhumka bells, and layered floral bands."
+  },
+  {
+   "id": "gal-37",
+   "title": "Full Bridal Forearm Mehendi Storytelling",
+   "category": "Mehendi",
+   "subtitle": "Auspicious Geometric Grids, Lotus Petals & Peacock Crests",
+   "image": "img/work-mehendi-bridal-forearms.webp",
+   "details": "Elaborate matching forearm bridal henna uniting auspicious geometric patterns, fine floral vines, lotus shading, and regal peacock arches at the upper cuff."
+  },
+  {
+   "id": "gal-12",
+   "title": "Ivory Sherwani Groom Polish",
+   "category": "Groom Styling",
+   "subtitle": "Natural Matte Finish & Sculpted Grooming",
+   "image": "img/service-groom.webp",
+   "details": "Camera-ready invisible skin balancing, sharp beard architecture, and sapphire pocket-square coordination for the modern groom."
+  },
+  {
+   "id": "gal-13",
+   "title": "Little Festive Princess",
+   "category": "Kids' Styling",
+   "subtitle": "Floral Wreath Hair & Gentle Festive Styling",
+   "image": "img/service-kids.webp",
+   "details": "Joyful, child-safe celebratory styling with soft natural waves, miniature floral crown, and effortless lehenga comfort."
+  },
+  {
+   "id": "gal-14",
+   "title": "Bespoke Blush Trousseau Draping",
+   "category": "Fashion & Creative Looks",
+   "subtitle": "Boutique Saree-Lehenga Drape & Jewellery Pairing",
+   "image": "img/service-boutique.webp",
+   "details": "Precision-pleated dupatta draping harmonized with statement earrings and soft rose-champagne editorial makeup."
+  },
+  {
+   "id": "gal-15",
+   "title": "Midnight Sapphire Avant-Garde",
+   "category": "Fashion & Creative Looks",
+   "subtitle": "Sculpted Wet Waves & Metallic Graphic Liner",
+   "image": "img/service-creative.webp",
+   "details": "High-fashion creative statement look showcasing sapphire metallic eyeliner, glassy skin, and sleek architectural waves."
+  },
+  {
+   "id": "gal-16",
+   "title": "Multi-Generational Family Celebration",
+   "category": "Party & Occasion Makeup",
+   "subtitle": "Grandmother, Mother & Children Coordinated Styling",
+   "image": "img/family-generations.webp",
+   "details": "Harmonised styling across three generations—respecting classic Kanjeevaram grace alongside modern festive freshness."
+  }
+ ],
+ "packages": [
+  {
+   "id": "pkg-signature-bride",
+   "name": "The Royal SAPPHIRE Bridal Suite",
+   "tierLabel": "Signature Bridal Experience",
+   "tagline": "Complete multi-ceremony artistry from Haldi to Reception.",
+   "description": "Designed for the bride who seeks calm, bespoke luxury across every wedding chapter. Includes pre-bridal lookbook planning, private trial consultation, and full-team execution.",
+   "highlights": [
+    "Private Bridal Consultation & Lookbook Trial",
+    "Signature Bridal Makeup & Hair Art (Wedding Pheras)",
+    "Custom Saree / Lehenga Double-Dupatta Draping & Jewellery Setting",
+    "Bridal Nail Art & Organic Storytelling Mehendi",
+    "Optional Add-Ons for Haldi, Mehendi, Sangeet & Reception Looks"
+   ],
+   "idealFor": "Brides celebrating in Mumbai or destination venues",
+   "image": "img/service-bridal.webp",
+   "featured": true
+  },
+  {
+   "id": "pkg-couple-harmony",
+   "name": "The Bride & Groom Harmony Suite",
+   "tierLabel": "Couple Wedding Experience",
+   "tagline": "Coordinated luxury styling for both partners.",
+   "description": "A unified aesthetic experience ensuring the bride and groom complement each other effortlessly across ceremonies, lighting conditions, and wedding photography.",
+   "highlights": [
+    "Complete Bridal Makeup, Hair Art & Draping",
+    "Groom Precision Grooming, Hair & Invisible Camera-Ready Skin Finish",
+    "Safa / Kalgi Pinning & Sherwani Shawl Draping",
+    "Pre-Wedding Couple Radiance Finishing Rituals",
+    "Coordinated Colour & Jewellery Balance"
+   ],
+   "idealFor": "Modern couples seeking cohesive wedding imagery",
+   "image": "img/service-groom.webp"
+  },
+  {
+   "id": "pkg-family-entourage",
+   "name": "The Family & Bridesmaid Celebration",
+   "tierLabel": "Multi-Generation Group Experience",
+   "tagline": "One destination for mothers, sisters, bridesmaids, groomsmen & kids.",
+   "description": "Keep the entire family relaxed and glowing together with dedicated artists assigned to each generation—from grandmothers in heritage silk to playful little flower girls.",
+   "highlights": [
+    "Coordinated Makeup & Hair Styling for Family & Bridesmaids",
+    "Saree & Dupatta Draping Service for Guests",
+    "Express Mehendi & Nail Finishing Lounge",
+    "Gentlemen's Quick Polish & Kids' Creative Festive Styling",
+    "Studio Private Wing or On-Location Hotel Suite Service"
+   ],
+   "idealFor": "Wedding families, bridesmaids & milestone family gatherings",
+   "image": "img/family-generations.webp"
+  },
+  {
+   "id": "pkg-occasion-glam",
+   "name": "The Occasion & Red-Carpet Edit",
+   "tierLabel": "Party, Engagement & Festive",
+   "tagline": "Tailored single-event transformation with boutique polish.",
+   "description": "Ideal for engagements, cocktail evenings, milestone birthdays, sangeets, or editorial portraits when you want effortless luxury from head to fingertips.",
+   "highlights": [
+    "Custom Occasion Makeup & Luminosity Prep",
+    "Signature Blowout, Waves or Sculpted Updo",
+    "Boutique Saree / Gown Draping & Accessory Finish",
+    "Express Gel Manicure or Nail Accent Upgrade"
+   ],
+   "idealFor": "Engagements, cocktail parties, festivals & portraits",
+   "image": "img/work-evening-glam.webp"
+  }
+ ],
+ "testimonials": [
+  {
+   "id": "t1",
+   "name": "Ananya Deshmukh",
+   "role": "Mumbai Bride",
+   "occasion": "Wedding Pheras & Reception",
+   "quote": "SAPPHIRE made me feel like the most elevated version of myself—never overdone, completely radiant. From my mogra bun and double-dupatta drape to my mehendi and nails, having everything thoughtfully coordinated under one serene roof removed all wedding stress.",
+   "image": "/images/hero-bridal.png",
+   "rating": 5
+  },
+  {
+   "id": "t2",
+   "name": "Rohan & Meera Kapoor",
+   "role": "Bride & Groom",
+   "occasion": "3-Day Mumbai Wedding",
+   "quote": "What truly sets SAPPHIRE apart is how naturally they styled both of us—and our entire family. My mother’s Kanjeevaram look, Rohan’s sharp groom finish, and even our four-year-old niece’s floral hair were handled with extraordinary warmth.",
+   "image": "/images/service-groom.png",
+   "rating": 5
+  },
+  {
+   "id": "t3",
+   "name": "Kavita Singhania",
+   "role": "Mother of the Bride",
+   "occasion": "Sangeet & Wedding",
+   "quote": "I rarely wear heavy makeup and was nervous about looking unnatural. The SAPPHIRE team listened carefully and created a luminous, comfortable look that stayed fresh all evening. Three generations of our family were styled together with grace.",
+   "image": "/images/work-ivory-saree-portrait.jpg",
+   "rating": 5
+  },
+  {
+   "id": "t4",
+   "name": "Zoya Merchant",
+   "role": "Creative Director",
+   "occasion": "Festive Saree Makeup & Hair Art",
+   "quote": "Their artistic eye is unmatched in Mumbai. Whether creating luminous ruby-toned festive makeup with a sculpted bun or effortless occasion glam, SAPPHIRE blends luxury professionalism with genuine creative passion.",
+   "image": "/images/work-crimson-bridal-makeup.jpg",
+   "rating": 5
+  }
+ ],
+ "journal": [
+  {
+   "id": "j1",
+   "title": "How to Prepare for Your Bridal Makeup Trial",
+   "tag": "Bridal Guide",
+   "date": "2026-11-01",
+   "image": "img/bridal-reception.webp",
+   "body": "A trial is where your look is designed, not just tested.\n\nBring photos of looks you love — and ones you don't. Bring your outfit colour (a swatch or photo of the lehenga/saree), the jewellery you'll wear, and how you plan to style your dupatta. Come with clean, moisturised skin and tell us about any skin sensitivities.\n\nWe'll plan base, eyes, lips and hair together so the final look photographs beautifully in daylight and under venue lighting."
+  },
+  {
+   "id": "j2",
+   "title": "Mehendi Aftercare: Getting a Deep, Lasting Stain",
+   "tag": "Mehendi",
+   "date": "2026-11-08",
+   "image": "img/work-mehendi-bridal-forearms.webp",
+   "body": "The stain develops over 24–48 hours, so what you do after the paste dries matters.\n\nLeave the paste on as long as comfortable. Flake it off — avoid washing with water at first. A little lemon-sugar mix dabbed on can help the paste cling. Keep palms warm, and avoid water and harsh soaps for the first several hours.\n\nBook mehendi at least a day before your ceremony so the colour has time to deepen."
+  },
+  {
+   "id": "j3",
+   "title": "Makeup That Lasts Through Mumbai Humidity",
+   "tag": "Beauty Tips",
+   "date": "2026-11-15",
+   "image": "img/work-evening-glam.webp",
+   "body": "Long-wear starts with skin prep, not heavy layers.\n\nHydrate well, use a skin-matched primer, and set only where needed. Cream and powder products layered thoughtfully hold better than piling on more product. Carry blotting papers and a lip colour for touch-ups.\n\nFor wedding days, a professional artist plans the whole look for hours of wear, heat and photographs."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is SAPPHIRE a walk-in salon?",
+   "a": "No. SAPPHIRE works strictly by prior appointment and coordinated home-service across Mumbai, so every guest gets private, unhurried attention."
+  },
+  {
+   "q": "How do I book an appointment?",
+   "a": "Send the request form on this page, message us on WhatsApp, or call us. Your request is registered as pending and confirmed after we review availability, your location and date."
+  },
+  {
+   "q": "Do you offer home-service?",
+   "a": "Yes. Home-service is coordinated directly with us based on the service department, your Mumbai location and your event schedule."
+  },
+  {
+   "q": "How early should I book for a wedding?",
+   "a": "Bridal and wedding-season dates fill quickly, so we recommend enquiring as early as you have your dates. Early bridal call times can be coordinated in advance."
+  },
+  {
+   "q": "Do you do a bridal trial?",
+   "a": "Our bridal suites include a private consultation and lookbook trial so your look is planned before the big day."
+  },
+  {
+   "q": "Do you style men and children too?",
+   "a": "Yes. We offer groom and men's styling, and gentle, child-safe styling for kids — hair art, miniature mehendi and festive looks."
+  },
+  {
+   "q": "What are your prices?",
+   "a": "Every celebration is different, so packages are quoted on enquiry based on your dates, ceremonies and group size. Use 'Request Custom Quote' for a tailored estimate."
+  },
+  {
+   "q": "Can you style the whole family together?",
+   "a": "Yes. Our Family & Bridesmaid Celebration package coordinates artists for every generation, from grandmothers to flower girls."
+  }
+ ],
+ "lookFinder": {
+  "occasions": [
+   "Wedding / Bridal",
+   "Engagement or Reception",
+   "Sangeet / Mehendi / Haldi",
+   "Party / Festive",
+   "Kids' Celebration",
+   "Groom"
+  ],
+  "vibes": [
+   "Classic & Traditional",
+   "Soft & Natural Glow",
+   "Glam & Bold",
+   "Creative & Editorial"
+  ],
+  "map": {
+   "Wedding / Bridal": {
+    "service": "bridal-wedding-styling-packages",
+    "pkg": "pkg-signature-bride"
+   },
+   "Engagement or Reception": {
+    "service": "makeup-makeovers",
+    "pkg": "pkg-occasion-glam"
+   },
+   "Sangeet / Mehendi / Haldi": {
+    "service": "mehendi-art-design",
+    "pkg": "pkg-family-entourage"
+   },
+   "Party / Festive": {
+    "service": "makeup-makeovers",
+    "pkg": "pkg-occasion-glam"
+   },
+   "Kids' Celebration": {
+    "service": "kids-creative-styling",
+    "pkg": "pkg-family-entourage"
+   },
+   "Groom": {
+    "service": "mens-styling-groom-enhancement",
+    "pkg": "pkg-couple-harmony"
+   }
+  },
+  "tips": {
+   "Classic & Traditional": "Kundan/polki-ready luminous base, defined eyes and a classic lip.",
+   "Soft & Natural Glow": "Skin-first dewy finish with soft eyes — breathable and camera-ready.",
+   "Glam & Bold": "Sculpted shimmer eyes, statement lip and structured hair art.",
+   "Creative & Editorial": "Metallic accents and avant-garde artistry for a one-of-a-kind look."
+  }
+ }
+}

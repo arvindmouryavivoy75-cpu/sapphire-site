@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>SAPPHIRE Admin</title>
+<style>
+:root{--navy:#081530;--gold:#c9a86a;--bg:#f4f1ea}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1a2238}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10;flex-wrap:wrap}header h1{font-size:1.1rem;margin:0;letter-spacing:.12em;color:var(--gold)}header .sp{flex:1}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}.pri{background:var(--gold);color:var(--navy)}.sec{background:#fff;border:1px solid #d8d2c2}.dng{background:#fee2e2;color:#b91c1c}.sm{padding:5px 10px;font-size:.8rem}
+.tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}.tabs button{background:#e7e1d2}.tabs button.on{background:var(--navy);color:#fff}
+main{padding:20px;max-width:1100px;margin:0 auto}.login{max-width:460px;margin:60px auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+label{display:block;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3a4460;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=date],select,textarea{width:100%;padding:10px 12px;border:1px solid #d3ccba;border-radius:10px;font:inherit;background:#fff}textarea{min-height:90px;resize:vertical}
+.item{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);display:grid;grid-template-columns:150px 1fr;gap:18px}.item.noimg{grid-template-columns:1fr}
+.thumb{width:150px;height:190px;border-radius:12px;background:#eee center/cover no-repeat;position:relative}.thumb input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.thumb span{position:absolute;bottom:6px;left:6px;right:6px;background:rgba(8,21,48,.8);color:#fff;font-size:.7rem;text-align:center;border-radius:8px;padding:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;z-index:50;display:none;max-width:90vw}#toast.err{background:#b91c1c}
+.hint{font-size:.82rem;color:#6b7280}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;margin-right:6px}.dot.d{background:#f59e0b}
+ol.how{font-size:.88rem;color:#3a4460;line-height:1.7;padding-left:18px}code{background:#efeadc;padding:1px 5px;border-radius:5px}
+@media(max-width:700px){.item,.row{grid-template-columns:1fr}.thumb{width:100%;height:220px}}
+</style></head><body>
+<div id="app"></div><div id="toast"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg=JSON.parse(localStorage.getItem('sapphire_admin')||'null'),data=null,sha=null,tab='gallery',dirty=false,previews={};
+const API='https://api.github.com/repos/';
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',err?7000:3500)}
+async function gh(path,opt={}){const r=await fetch(API+cfg.owner+'/'+cfg.repo+path,{...opt,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','Content-Type':'application/json',...(opt.headers||{})}});
+  if(!r.ok){let m=r.status+'';try{m+=' '+(await r.json()).message}catch(e){}throw new Error(m)}return r.status===204?null:r.json()}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function load(){const j=await gh('/contents/content.json?ref='+encodeURIComponent(cfg.branch));sha=j.sha;data=JSON.parse(unb64(j.content));dirty=false}
+async function save(){try{
+  const j=await gh('/contents/content.json',{method:'PUT',body:JSON.stringify({message:'Admin: update site content',content:b64(JSON.stringify(data,null,1)),sha,branch:cfg.branch})});
+  sha=j.content.sha;dirty=false;render();toast('Saved ✓ — live on the website in about 1–2 minutes.')}catch(e){toast('Save failed: '+e.message+(/409|422/.test(e.message)?' (content changed elsewhere — reload the page)':''),1)}}
+function render(){
+  if(!cfg||!data){$('#app').innerHTML=`<div class="login"><h2 style="margin-top:0">SAPPHIRE Admin</h2><p class="hint">Connect once with your GitHub repository. Your token stays only in this browser.</p>
+  <label>GitHub username / org</label><input type="text" id="o" value="${esc(cfg?.owner||'')}" placeholder="e.g. sapphireindia">
+  <label>Repository name</label><input type="text" id="r" value="${esc(cfg?.repo||'')}" placeholder="e.g. sapphire-site">
+  <label>Branch</label><input type="text" id="b" value="${esc(cfg?.branch||'main')}">
+  <label>Access token (fine-grained, Contents: read & write)</label><input type="password" id="t" value="${esc(cfg?.token||'')}">
+  <p><button class="pri" id="go" style="width:100%">Connect</button></p>
+  <details><summary class="hint" style="cursor:pointer">How to create the token</summary><ol class="how"><li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate.</li><li>Repository access: <b>Only select repositories</b> → choose this site's repo.</li><li>Permissions → Repository → <b>Contents: Read and write</b>.</li><li>Copy the token and paste above.</li></ol></details></div>`;
+  $('#go').onclick=async()=>{cfg={owner:$('#o').value.trim(),repo:$('#r').value.trim(),branch:$('#b').value.trim()||'main',token:$('#t').value.trim()};try{await load();localStorage.setItem('sapphire_admin',JSON.stringify(cfg));render()}catch(e){toast('Connect failed: '+e.message,1)}};return}
+  const tabs=[['gallery','Gallery'],['services','Services'],['packages','Packages'],['testimonials','Testimonials'],['journal','Journal'],['faq','FAQ'],['settings','Settings & Offer']];
+  $('#app').innerHTML=`<header><h1>SAPPHIRE ADMIN</h1><span class="hint" style="color:#aab6d3">${esc(cfg.owner)}/${esc(cfg.repo)}</span><span class="sp"></span><span><span class="dot ${dirty?'d':''}"></span>${dirty?'Unsaved changes':'All saved'}</span><a href="../" target="_blank" class="btn sec" style="text-decoration:none;color:#1a2238">View site</a><button class="pri" id="sv">Save & Publish</button><button class="sec" id="lo">Log out</button></header>
+  <div class="tabs">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><main id="m"></main>`;
+  $('#sv').onclick=save;$('#lo').onclick=()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;localStorage.removeItem('sapphire_admin');cfg=null;data=null;render()};
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  ({gallery:()=>list('gallery',GAL,{title:'New look',category:'Bridal Makeup',subtitle:'',details:'',image:''}),
+    services:()=>list('services',SVC,null),packages:()=>list('packages',PKG,{id:'pkg-'+Date.now(),name:'New package',tierLabel:'',tagline:'',description:'',highlights:[],image:'',featured:false}),
+    testimonials:()=>list('testimonials',TST,{id:'t'+Date.now(),name:'',role:'',occasion:'',quote:''}),
+    journal:()=>list('journal',JNL,{id:'j'+Date.now(),title:'New post',tag:'Beauty Tips',date:new Date().toISOString().slice(0,10),image:'',body:''}),
+    faq:()=>list('faq',FAQ,{q:'',a:''}),settings:settings})[tab]();
+}
+const cats=()=>[...new Set(data.gallery.map(g=>g.category))];
+const GAL=[['title','Title'],['category','Category','cat'],['subtitle','Subtitle'],['details','Description','area'],['image','Photo','img']];
+const SVC=[['title','Title'],['shortDescription','Short description','area'],['fullDescription','Full description','area'],['image','Photo','img'],['idealFor','Ideal for (one per line)','lines']];
+const PKG=[['name','Package name'],['tierLabel','Label (e.g. Signature Bridal Experience)'],['tagline','Tagline'],['description','Description','area'],['highlights','Highlights (one per line)','lines'],['featured','Highlight this package','check'],['image','Photo','img']];
+const TST=[['name','Name'],['role','Role (e.g. Mumbai Bride)'],['occasion','Occasion'],['quote','Quote','area']];
+const JNL=[['title','Title'],['tag','Tag'],['date','Date','date'],['image','Cover photo','img'],['body','Article text (blank line = new paragraph)','area8']];
+const FAQ=[['q','Question'],['a','Answer','area']];
+function imgUrl(p){return previews[p]||('../'+p)}
+function field(arr,i,f){const [k,label,type]=f,v=arr[i][k];let h='';
+  if(type==='area'||type==='area8')h=`<textarea data-k="${k}" ${type==='area8'?'style="min-height:200px"':''}>${esc(v)}</textarea>`;
+  else if(type==='lines')h=`<textarea data-k="${k}" data-l="1">${esc((v||[]).join('\n'))}</textarea>`;
+  else if(type==='check')return `<label><input type="checkbox" data-k="${k}" data-c="1" ${v?'checked':''}> ${label}</label>`;
+  else if(type==='date')h=`<input type="date" data-k="${k}" value="${esc(v)}">`;
+  else if(type==='cat')h=`<input type="text" data-k="${k}" list="cats" value="${esc(v)}"><datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+  else h=`<input type="text" data-k="${k}" value="${esc(v)}">`;
+  return `<label>${label}</label>${h}`}
+function list(key,defs,tpl){
+  const arr=data[key];const imgF=defs.find(d=>d[2]==='img');
+  let h=`<div class="bar">${tpl?`<button class="pri" id="add">+ Add new</button>`:''}<span class="hint">${arr.length} items. Changes apply after “Save & Publish”.</span></div>`;
+  arr.forEach((it,i)=>{h+=`<div class="item ${imgF?'':'noimg'}" data-i="${i}">${imgF?`<div><div class="thumb" style="background-image:url('${esc(it[imgF[0]]?imgUrl(it[imgF[0]]):'')}')"><input type="file" accept="image/*" data-up="${imgF[0]}"><span>${it[imgF[0]]?'Change photo':'Upload photo'}</span></div></div>`:''}<div>${defs.filter(d=>d[2]!=='img').map(d=>field(arr,i,d)).join('')}<div class="acts">${tpl?`<button class="sec sm" data-a="up">↑ Up</button><button class="sec sm" data-a="dn">↓ Down</button><button class="dng sm" data-a="rm">Delete</button>`:''}</div></div></div>`});
+  $('#m').innerHTML=h;
+  if(tpl)$('#add').onclick=()=>{arr.unshift(JSON.parse(JSON.stringify(tpl)));dirty=true;render()};
+  document.querySelectorAll('.item').forEach(el=>{const i=+el.dataset.i;
+    el.querySelectorAll('[data-k]').forEach(inp=>inp.oninput=()=>{arr[i][inp.dataset.k]=inp.dataset.c?inp.checked:inp.dataset.l?inp.value.split('\n').map(s=>s.trim()).filter(Boolean):inp.value;markDirty()});
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(a==='up'&&i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]]}else if(a==='dn'&&i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]]}else if(a==='rm'){if(!confirm('Delete this item?'))return;const rm=arr.splice(i,1)[0];if(rm.image&&rm.image.startsWith('img/uploads/'))delFile(rm.image)}dirty=true;render()});
+    const up=el.querySelector('[data-up]');if(up)up.onchange=async()=>{const f=up.files[0];if(!f)return;try{toast('Uploading photo…');const p=await uploadImage(f);arr[i][up.dataset.up]=p;dirty=true;render();toast('Photo uploaded ✓ (press Save & Publish to show it on the site)')}catch(e){toast('Upload failed: '+e.message,1)}}});
+}
+function markDirty(){if(!dirty){dirty=true;const d=document.querySelector('header .dot');if(d){d.className='dot d';d.nextSibling.textContent='Unsaved changes'}}}
+async function delFile(p){try{const j=await gh('/contents/'+p+'?ref='+cfg.branch);await gh('/contents/'+p,{method:'DELETE',body:JSON.stringify({message:'Admin: remove image',sha:j.sha,branch:cfg.branch})})}catch(e){}}
+async function uploadImage(file){
+  const bmp=await createImageBitmap(file);const max=1400,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  let blob=await new Promise(r=>c.toBlob(r,'image/webp',.82));let ext='webp';if(!blob||blob.type!=='image/webp'){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));ext='jpg'}
+  const b=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
+  const name=file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)||'photo';const path='img/uploads/'+Date.now()+'-'+name+'.'+ext;
+  await gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Admin: upload '+path,content:b,branch:cfg.branch})});previews[path]=URL.createObjectURL(blob);return path}
+function settings(){const s=data.settings;
+  const T=(k,l,t='text')=>`<label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}">`;
+  $('#m').innerHTML=`<div class="item noimg"><div><h3>Offer / announcement bar</h3><label><input type="checkbox" data-s="announcementOn" data-c="1" ${s.announcementOn?'checked':''}> Show announcement bar on top of the website</label>${T('announcement','Announcement text')}
+  <h3>Contact</h3><div class="row">${T('phone','Phone (display)')}${T('whatsapp','WhatsApp number (country code, no +; e.g. 919867691385)')}</div><div class="row">${T('email','Email')}${T('instagram','Instagram URL')}</div>${T('facebook','Facebook URL')}
+  <h3>Appointment form email delivery (optional)</h3>${T('formKey','Web3Forms access key')}<p class="hint">Free: get a key at web3forms.com using the salon email. With a key, form submissions arrive by email; without it, the form opens WhatsApp with the details filled in.</p>
+  <h3>Business hours (one per line)</h3><textarea data-s="hours" data-l="1">${esc(s.hours.join('\n'))}</textarea><h3>Areas coordinated (one per line)</h3><textarea data-s="areas" data-l="1">${esc((s.areas||[]).join('\n'))}</textarea></div></div>`;
+  document.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{s[i.dataset.s]=i.dataset.c?i.checked:i.dataset.l?i.value.split('\n').map(x=>x.trim()).filter(Boolean):i.value;markDirty()})}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+(async()=>{if(cfg){try{await load()}catch(e){toast('Could not load: '+e.message,1);data=null}}render()})();
+</script></body></html>
