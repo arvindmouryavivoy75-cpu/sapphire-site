@@ -30,7 +30,7 @@ function leadForm({ source, service, message, data, event_date, label = 'Request
     e.preventDefault(); const fd = new FormData(f), m = $('.fmsg', f), b = $('button', f); b.disabled = true; m.className = 'fmsg'; m.textContent = 'Sending…';
     const msg = typeof message === 'function' ? message() : message;
     const r = await post('/api/lead', { name: fd.get('name'), phone: fd.get('phone'), hp: fd.get('hp'), source, service: typeof service === 'function' ? service() : service, message: msg, event_date: typeof event_date === 'function' ? event_date() : event_date, data: typeof data === 'function' ? data() : data }, 15000);
-    if (r.ok) { m.className = 'fmsg ok'; m.textContent = 'Thank you! SAPPHIRE will contact you shortly to confirm.'; store.lset('sapphire_lead', '1'); b.hidden = true; if (onDone) onDone(); }
+    if (r.ok) { X.track('lead:' + source); m.className = 'fmsg ok'; m.textContent = 'Thank you! SAPPHIRE will contact you shortly to confirm.'; store.lset('sapphire_lead', '1'); b.hidden = true; if (onDone) onDone(); }
     else { b.disabled = false; m.className = 'fmsg err'; m.innerHTML = r.status === 400 ? 'Please check your name and phone number.' : 'Could not send. <a target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, please call me back. ' + (fd.get('name') || '') + ' ' + (fd.get('phone') || ''))) + '">Message us on WhatsApp instead</a>.'; }
   };
   return f;
@@ -50,7 +50,7 @@ function initChat() {
   const fmt = (t) => esc(t).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   const add = (role, text) => { const d = document.createElement('div'); d.className = 'm ' + role; d.innerHTML = fmt(text); list.appendChild(d); list.scrollTop = list.scrollHeight; return d; };
   const save = () => store.set('sapphire_msgs', JSON.stringify(msgs.slice(-30)));
-  const open = () => { box.hidden = false; tip.hidden = true; el.classList.add('open'); document.body.classList.add('chat-open'); if (!list.children.length) { add('assistant', cfg.greeting); msgs.forEach((m) => add(m.role, m.content)); showQ(); } inp.focus(); };
+  const open = () => { X.track('chat:open'); box.hidden = false; tip.hidden = true; el.classList.add('open'); document.body.classList.add('chat-open'); if (!list.children.length) { add('assistant', cfg.greeting); msgs.forEach((m) => add(m.role, m.content)); showQ(); } inp.focus(); };
   const close = () => { box.hidden = true; el.classList.remove('open'); document.body.classList.remove('chat-open'); };
   const showQ = () => { qr.innerHTML = ''; if (userTurns > 0) return; (cfg.quickReplies || []).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => send(q); qr.appendChild(b); }); };
   const maybeLead = () => {
@@ -59,7 +59,7 @@ function initChat() {
     leadBox.appendChild(leadForm({ source: 'chat-form', label: 'Request call back', message: () => msgs.filter((m) => m.role === 'user').map((m) => m.content).join(' | ').slice(0, 800), data: () => ({ sid }), onDone: () => { leadSaved = true; store.set('sapphire_chat_lead', '1'); } }));
   };
   async function send(text) {
-    text = (text || '').trim(); if (!text || busy) return; busy = true; qr.innerHTML = ''; inp.value = '';
+    text = (text || '').trim(); if (!text || busy) return; X.track('chat:msg'); busy = true; qr.innerHTML = ''; inp.value = '';
     add('user', text); msgs.push({ role: 'user', content: text }); userTurns++; save();
     const typing = add('assistant typing', '…'); typing.innerHTML = '<i></i><i></i><i></i>';
     const r = await post('/api/chat', { sid, messages: msgs.slice(-14) }, 45000);
@@ -120,7 +120,7 @@ function initStudio() {
   form.onsubmit = async (e) => {
     e.preventDefault(); const btn = $('#stGo'); const fd = new FormData(form);
     if (st.photo && !$('#stConsent').checked) { out.innerHTML = '<p class="fmsg err">Please tick the photo consent box, or remove the photo.</p>'; return; }
-    btn.disabled = true; const msgs = ['Reading your occasion…', 'Choosing your palette…', 'Matching jewellery & outfit…', 'Styling your hair…', 'Adding the finishing touches…']; let i = 0;
+    X.track('studio:generate'); btn.disabled = true; const msgs = ['Reading your occasion…', 'Choosing your palette…', 'Matching jewellery & outfit…', 'Styling your hair…', 'Adding the finishing touches…']; let i = 0;
     out.innerHTML = '<div class="studio-load"><div class="spin"></div><p id="stMsg">' + msgs[0] + '</p></div>'; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const iv = setInterval(() => { i = (i + 1) % msgs.length; const m = $('#stMsg'); if (m) m.textContent = msgs[i]; }, 2200);
     const body = { mode: st.mode, inputs: { occasion: st.occ, outfit: fd.get('outfit'), jewellery: [...st.jewel].join(', '), undertone: st.tone, vibe: st.vibe, hair: st.hair, notes: fd.get('notes') } };
@@ -190,7 +190,7 @@ function initPlanner() {
   const sec = $('#planner'); sec.hidden = false; $('#navPlanner') && ($('#navPlanner').hidden = false);
   const form = $('#planForm'), out = $('#planOut'); const d = new Date(); d.setDate(d.getDate() + 1); $('#plDate').min = d.toISOString().slice(0, 10);
   form.onsubmit = (e) => {
-    e.preventDefault(); const date = new Date($('#plDate').value + 'T09:00:00'); if (isNaN(date)) return;
+    e.preventDefault(); X.track('planner:build'); const date = new Date($('#plDate').value + 'T09:00:00'); if (isNaN(date)) return;
     const today = new Date(); today.setHours(0, 0, 0, 0); const evs = $$('input[name=ev]:checked', form).map((x) => x.value); const groom = $('#plGroom').checked;
     const days = Math.round((date - today) / 86400000);
     const items = PLAN.map(([off, t, txt]) => { const dt = new Date(date); dt.setDate(dt.getDate() + off); return { dt, off, t, txt, past: dt < today }; });
@@ -219,7 +219,7 @@ function initPopup() {
   const P = X.cfg.popup; if (store.lget('sapphire_lead') === '1') return; const seen = +store.lget('sapphire_popup') || 0; if (Date.now() - seen < 7 * 86400000) return;
   let shown = false;
   const show = () => {
-    if (shown || document.body.classList.contains('chat-open') || store.lget('sapphire_lead') === '1') return; shown = true; store.lset('sapphire_popup', Date.now());
+    if (shown || document.body.classList.contains('chat-open') || store.lget('sapphire_lead') === '1') return; shown = true; X.track('popup:show'); store.lset('sapphire_popup', Date.now());
     const m = document.createElement('div'); m.className = 'pop'; m.innerHTML = `<div class="pop-box"><button class="mx" aria-label="Close">✕</button><small>SAPPHIRE · MUMBAI</small><h3>${esc(P.title)}</h3><p>${esc(P.text)}</p></div>`; document.body.appendChild(m);
     const box = $('.pop-box', m); box.appendChild(leadForm({ source: 'popup', message: 'Popup callback request', label: P.buttonLabel, onDone: () => setTimeout(() => m.remove(), 2500) }));
     const x = () => m.remove(); $('.mx', m).onclick = x; m.onclick = (e) => { if (e.target === m) x(); };
@@ -233,14 +233,57 @@ function initSticky() {
   document.body.appendChild(b); document.body.classList.add('has-sticky'); $$('[data-open-chat]', b).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.SapphireChat && window.SapphireChat.open(); }));
 }
 
+
+/* ---------- analytics (privacy friendly: no cookies, no personal data) ---------- */
+function initTrack() {
+  if (!X.API || (X.cfg.features.analytics === false)) { X.track = () => {}; return; }
+  if (navigator.doNotTrack === '1') { X.track = () => {}; return; }
+  const q = new URLSearchParams(location.search); const base = { src: q.get('utm_source') || q.get('src') || '', med: q.get('utm_medium') || '', camp: q.get('utm_campaign') || '', ref: document.referrer || '' };
+  const sent = new Set();
+  const send = (ev, once) => { if (once && sent.has(ev)) return; sent.add(ev); try { const body = JSON.stringify({ ev, path: location.pathname, ...(ev === 'pv' ? base : {}) }); if (!(navigator.sendBeacon && navigator.sendBeacon(X.API + '/api/hit', new Blob([body], { type: 'text/plain' })))) fetch(X.API + '/api/hit', { method: 'POST', body, keepalive: true }); } catch (e) {} };
+  X.track = (ev) => send(ev, false); send('pv', true);
+  // sections viewed
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { send('sec:' + e.target.id, true); io.unobserve(e.target); } }), { threshold: 0.35 }); $$('main section[id]').forEach((s) => io.observe(s)); }
+  // scroll depth
+  addEventListener('scroll', () => { const d = (scrollY + innerHeight) / document.documentElement.scrollHeight; if (d > 0.5) send('scroll:50', true); if (d > 0.9) send('scroll:90', true); }, { passive: true });
+  // clicks
+  document.addEventListener('click', (e) => { const a = e.target.closest('a,button'); if (!a) return; const h = a.getAttribute('href') || ''; if (/wa\.me/.test(h)) send('click:whatsapp'); else if (/^tel:/.test(h)) send('click:call'); else if (h === '#contact') send('click:book'); else if (/instagram/.test(h)) send('click:instagram'); }, true);
+}
+
+/* ---------- offer + free kit ---------- */
+function initOffer() {
+  const O = X.cfg.offer, sec = $('#offer'); sec.hidden = false; $('#offTitle').textContent = O.title; $('#offText').textContent = O.text;
+  const box = $('#offBox'); box.appendChild(leadForm({ source: 'offer', service: 'Free consultation offer', message: 'Claimed offer: ' + O.title + ' (code ' + O.code + ')', label: O.buttonLabel, onDone: () => { X.track('offer:claim'); box.insertAdjacentHTML('beforeend', '<p style="margin-top:12px">Your code: <b style="color:#c9a86a;letter-spacing:.1em">' + esc(O.code) + '</b><br><small>Mention it when our team calls you.</small></p>'); } }));
+}
+const KIT = [
+  ['6 months to go', ['Finalise wedding dates and book your makeup & hair artist', 'Start a simple skincare routine: cleanse, moisturise, SPF', 'Save inspiration pictures for each ceremony (not just one look)', 'Shortlist outfits and jewellery so the artist can plan colours']],
+  ['3 months to go', ['Do your bridal consultation and note your skin type & allergies honestly', 'Book hair, mehendi, nails and family styling in one go', 'Begin regular hair oiling; trim ends', 'Avoid trying new treatments or heavy peels now']],
+  ['6 weeks to go', ['Makeup & hairstyle trial with your actual outfit swatch and jewellery', 'Take trial photos in daylight and with flash', 'Decide base finish (dewy / satin / matte) and lip shades per event']],
+  ['1 week to go', ['Final facial or clean-up about 5-7 days before (not the day before)', 'Pack your emergency kit', 'Confirm schedule, address and arrival time with your artist', 'Sleep well and hydrate']],
+  ['Wedding morning', ['Eat a proper breakfast; keep water nearby', 'Wear a button-down or loose top so you do not disturb hair and makeup', 'Keep outfit, dupatta, jewellery and accessories ready in one place', 'Keep your phone charged for photos and for contacting your artist']],
+];
+const KITQ = ['Have you done weddings similar to mine (Marathi / Gujarati / Punjabi / Muslim / South Indian)?', 'Will you do my trial with my real outfit and jewellery?', 'Which products and brands do you use, and are they suitable for my skin type?', 'Who exactly will do my makeup — you or an assistant?', 'How do you handle long ceremonies and multiple look changes?', 'What is the exact arrival time, and what happens if there is a delay?', 'Is home service included? Any travel charges?', 'How is my date reserved, and what is the cancellation policy?', 'Can you style my mother, sisters and bridesmaids on the same day?', 'Do you carry a touch-up kit for the day?', 'Can I see unedited photos of your work in natural light?', 'What would you recommend for my skin and outfit?'];
+const KITBAG = ['Compact powder & blotting papers', 'Lip colour for touch-ups', 'Safety pins, hairpins, bobby pins', 'Mini sewing kit', 'Tissues and wet wipes', 'Water bottle with straw', 'Phone charger / power bank', 'Pain relief/antacid you normally use', 'Comfortable slippers'];
+function initKit() {
+  const sec = $('#kit'); sec.hidden = false; const out = $('#kitOut'), box = $('#kitBox');
+  box.appendChild(leadForm({ source: 'budget', service: 'Free Bridal Beauty Kit', message: 'Downloaded Bridal Beauty Kit', label: 'Unlock my free kit', note: 'We may message you wedding tips and availability. No spam.', onDone: () => {
+    X.track('kit:unlock'); box.hidden = true;
+    out.innerHTML = '<div class="plan" id="kitDoc"><h3>SAPPHIRE Bridal Beauty Kit</h3>' + KIT.map(([t, a]) => '<h4 style="font-family:var(--sans);color:#c9a86a;text-transform:uppercase;font-size:.8rem;letter-spacing:.12em">' + esc(t) + '</h4><ul>' + a.map((x) => '<li style="display:list-item;border:0;padding:2px 0">☐ ' + esc(x) + '</li>').join('') + '</ul>').join('') + '<h4 style="font-family:var(--sans);color:#c9a86a;text-transform:uppercase;font-size:.8rem;letter-spacing:.12em">12 questions to ask your makeup artist</h4><ol style="list-style:decimal;padding-left:20px">' + KITQ.map((x) => '<li style="display:list-item;border:0;padding:2px 0">' + esc(x) + '</li>').join('') + '</ol><h4 style="font-family:var(--sans);color:#c9a86a;text-transform:uppercase;font-size:.8rem;letter-spacing:.12em">Day-of emergency kit</h4><ul>' + KITBAG.map((x) => '<li style="display:list-item;border:0;padding:2px 0">☐ ' + esc(x) + '</li>').join('') + '</ul><p class="disc">General guidance only. SAPPHIRE · Mumbai · sapphireforme.com</p><div class="cta"><button class="btn btn-gold" id="kitPrint">Print / Save as PDF</button><a class="btn btn-ghost-d" target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE! I downloaded the Bridal Beauty Kit and want to book a consultation.')) + '">Book a consultation</a></div></div>';
+    $('#kitPrint').onclick = () => { X.track('kit:print'); const w = window.open('', '_blank'); if (!w) return; w.document.write('<html><head><title>SAPPHIRE Bridal Beauty Kit</title><style>body{font:14px/1.6 Georgia,serif;max-width:720px;margin:30px auto;padding:0 20px}h3{font-size:26px}h4{margin:18px 0 4px;color:#8a6d2f;text-transform:uppercase;font-size:12px;letter-spacing:.1em}ul,ol{margin:0;padding-left:18px}li{margin:3px 0}</style></head><body>' + $('#kitDoc').innerHTML.replace(/<button[\s\S]*?<\/button>|<a [\s\S]*?<\/a>/g, '') + '</body></html>'); w.document.close(); w.focus(); w.print(); };
+  } }));
+}
+
 window.SapphireAI = {
   init(ctx) {
     X = ctx; const f = (X.cfg && X.cfg.features) || null; if (!f) return;
+    initTrack();
     if (f.stickyBar) initSticky();
     if (f.chat) initChat();
     if (f.studio) initStudio();
     if (f.planner) initPlanner();
     if (f.popup) initPopup();
+    if (f.offer && X.cfg.offer) initOffer();
+    if (f.budget) initKit();
     if (f.leadForm === false) { const fm = $('#form'); if (fm) fm.innerHTML = '<h3 style="color:#081530">Book via WhatsApp or call</h3><p>Please use the WhatsApp or call buttons to request your appointment.</p>'; }
   },
 };
