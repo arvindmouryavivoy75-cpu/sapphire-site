@@ -4,10 +4,16 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let C=null;
 const wa=(txt)=>'https://wa.me/'+C.settings.whatsapp+(txt?'?text='+encodeURIComponent(txt):'');
 
-fetch('content.json?v='+Date.now()).then(r=>r.json()).then(d=>{C=d;init();}).catch(e=>{console.error(e);document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px;background:#fee">Content failed to load. Open this site through a web server (not file://).</p>');});
+const API=(window.SAPPHIRE_API||'').replace(/\/$/,'');let CFG=null;
+const tmo=ms=>AbortSignal.timeout(ms);
+const resolveImgs=o=>{if(typeof o==='string')return /^u:\d+$/.test(o)?API+'/api/img/'+o.slice(2):o;if(Array.isArray(o))return o.map(resolveImgs);if(o&&typeof o==='object'){for(const k in o)o[k]=resolveImgs(o[k]);}return o};
+const loadContent=async()=>{if(API){try{const r=await fetch(API+'/api/content',{signal:tmo(6000)});if(r.ok)return r.json()}catch(e){}}const r=await fetch('content.json?v='+Date.now());return r.json()};
+const loadCfg=async()=>{if(!API)return null;try{const r=await fetch(API+'/api/public-config',{signal:tmo(6000)});return r.ok?r.json():null}catch(e){return null}};
+Promise.all([loadContent(),loadCfg()]).then(([d,cfg])=>{C=resolveImgs(d);CFG=cfg;init();}).catch(e=>{console.error(e);document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px;background:#fee">Content failed to load. Open this site through a web server (not file://).</p>');});
 
 function init(){
   const S=C.settings;
+  setTimeout(()=>{try{window.SapphireAI&&window.SapphireAI.init({C,cfg:CFG,API,img:x=>x,wa})}catch(e){console.error(e)}},0);
   document.title='SAPPHIRE — Bridal Makeup, Mehendi & Styling in Mumbai | Beauty • Creativity • Elegance';
   // announcement
   if(S.announcementOn&&S.announcement&&!sessionStorage.getItem('annx')){const a=$('#announce');a.hidden=false;a.innerHTML=esc(S.announcement)+' <a href="#contact" style="text-decoration:underline">Book now</a><button aria-label="Close">✕</button>';a.querySelector('button').onclick=()=>{a.hidden=true;try{sessionStorage.setItem('annx',1)}catch(e){}};}
@@ -77,6 +83,11 @@ async function submitForm(e){
   e.preventDefault();const f=new FormData(e.target),m=$('#formMsg');if(f.get('botcheck'))return;
   m.className='fmsg';m.textContent='Sending…';
   const key=C.settings.formKey;
+  if(API&&!(CFG&&CFG.features&&CFG.features.leadForm===false)){
+    try{const r=await fetch(API+'/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.get('name'),phone:f.get('phone'),email:f.get('email')||'',service:f.get('service'),source:'form',event_date:f.get('date')||'',message:formMsg(f),data:{arrangement:f.get('mode'),area:f.get('area'),time:f.get('time'),occasion:f.get('occasion'),notes:f.get('notes')}}),signal:tmo(15000)});
+      if(r.ok){m.className='fmsg ok';m.textContent='Thank you! Your request is registered as pending. SAPPHIRE will confirm after reviewing availability.';try{localStorage.setItem('sapphire_lead','1')}catch(_){}e.target.reset();return}
+      if(r.status===400){m.className='fmsg err';m.textContent='Please check your name and phone number.';return}}catch(err){}
+  }
   if(key){
     try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:key,subject:'New SAPPHIRE appointment request — '+f.get('name'),from_name:'SAPPHIRE Website',name:f.get('name'),phone:f.get('phone'),email:f.get('email')||'-',service:f.get('service'),arrangement:f.get('mode'),area:f.get('area'),date:f.get('date'),time:f.get('time'),occasion:f.get('occasion'),notes:f.get('notes')})});
       const j=await r.json();if(j.success){m.className='fmsg ok';m.textContent='Thank you! Your request is registered as pending. SAPPHIRE will confirm after reviewing availability.';e.target.reset();return}}catch(err){}

@@ -1,0 +1,247 @@
+/* SAPPHIRE AI & lead tools. Everything is switched on/off from the admin panel (public-config). */
+(function () {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let X = null; // {C, cfg, API, img, wa}
+const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const ERR = {
+  rate_limited: 'You\'ve reached the limit for now. Please message us on WhatsApp and we\'ll help right away.',
+  ai_busy: 'Our assistant is very busy right now. Please try again in a minute or message us on WhatsApp.',
+  ai_not_configured: 'This tool is temporarily unavailable. Please message us on WhatsApp.',
+  feature_off: 'This tool is currently unavailable.',
+};
+async function post(path, body, timeout = 60000) {
+  if (!X.API) return { ok: false, status: 0, data: { error: 'no_api' } };
+  try {
+    const r = await fetch(X.API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, data: d };
+  } catch (e) { return { ok: false, status: 0, data: { error: 'network' } }; }
+}
+const errText = (d) => ERR[d && d.error] || 'Something went wrong. Please try again, or message us on WhatsApp.';
+const waLink = (t) => X.wa(t);
+
+/* ---------- reusable lead mini-form ---------- */
+function leadForm({ source, service, message, data, event_date, label = 'Request callback', note = '', onDone }) {
+  const f = document.createElement('form'); f.className = 'mini';
+  f.innerHTML = `<input name="name" placeholder="Your name" required maxlength="80" autocomplete="name"><input name="phone" type="tel" placeholder="WhatsApp / phone number" required pattern="[0-9+\\s\\-]{10,15}" autocomplete="tel"><input name="hp" tabindex="-1" autocomplete="off" style="display:none"><button class="btn btn-gold" type="submit">${esc(label)}</button><small>${esc(note || 'By submitting you agree that SAPPHIRE may contact you about your enquiry.')}</small><p class="fmsg" role="status"></p>`;
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const fd = new FormData(f), m = $('.fmsg', f), b = $('button', f); b.disabled = true; m.className = 'fmsg'; m.textContent = 'Sending…';
+    const msg = typeof message === 'function' ? message() : message;
+    const r = await post('/api/lead', { name: fd.get('name'), phone: fd.get('phone'), hp: fd.get('hp'), source, service: typeof service === 'function' ? service() : service, message: msg, event_date: typeof event_date === 'function' ? event_date() : event_date, data: typeof data === 'function' ? data() : data }, 15000);
+    if (r.ok) { m.className = 'fmsg ok'; m.textContent = 'Thank you! SAPPHIRE will contact you shortly to confirm.'; store.lset('sapphire_lead', '1'); b.hidden = true; if (onDone) onDone(); }
+    else { b.disabled = false; m.className = 'fmsg err'; m.innerHTML = r.status === 400 ? 'Please check your name and phone number.' : 'Could not send. <a target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, please call me back. ' + (fd.get('name') || '') + ' ' + (fd.get('phone') || ''))) + '">Message us on WhatsApp instead</a>.'; }
+  };
+  return f;
+}
+
+/* ---------- chat ---------- */
+function initChat() {
+  const cfg = X.cfg.chat, S = X.C.settings;
+  const sid = store.get('sapphire_sid') || (store.set('sapphire_sid', Math.random().toString(36).slice(2, 12) + Date.now().toString(36)), store.get('sapphire_sid'));
+  let msgs = []; try { msgs = JSON.parse(store.get('sapphire_msgs') || '[]'); } catch (e) {}
+  let leadSaved = store.get('sapphire_chat_lead') === '1', busy = false, userTurns = msgs.filter((m) => m.role === 'user').length;
+  const el = document.createElement('div'); el.className = 'chat';
+  el.innerHTML = `<button class="chat-fab" aria-label="Chat with ${esc(cfg.name)}"><span class="dot"></span><b>Ask ${esc(cfg.name)}</b><small>AI concierge</small></button><div class="chat-tip" hidden>Questions about looks or booking? <b>Ask ${esc(cfg.name)}</b> ✨<button aria-label="Dismiss">✕</button></div>
+  <section class="chat-box" hidden aria-label="Chat"><header><div class="av">S</div><div><b>${esc(cfg.name)} · SAPPHIRE</b><small><span class="on"></span> AI concierge · replies instantly</small></div><button class="cx" aria-label="Close">✕</button></header><div class="chat-msgs" aria-live="polite"></div><div class="chat-q"></div><div class="chat-lead" hidden></div><form class="chat-in"><input maxlength="800" placeholder="Type your question…" aria-label="Your message"><button aria-label="Send">➤</button></form><footer>AI assistant — may make mistakes. Chats are saved to improve our service. <a target="_blank" rel="noopener" href="${esc(waLink('Hello SAPPHIRE'))}">WhatsApp us</a></footer></section>`;
+  document.body.appendChild(el);
+  const box = $('.chat-box', el), list = $('.chat-msgs', el), inp = $('.chat-in input', el), qr = $('.chat-q', el), leadBox = $('.chat-lead', el), tip = $('.chat-tip', el);
+  const fmt = (t) => esc(t).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const add = (role, text) => { const d = document.createElement('div'); d.className = 'm ' + role; d.innerHTML = fmt(text); list.appendChild(d); list.scrollTop = list.scrollHeight; return d; };
+  const save = () => store.set('sapphire_msgs', JSON.stringify(msgs.slice(-30)));
+  const open = () => { box.hidden = false; tip.hidden = true; el.classList.add('open'); document.body.classList.add('chat-open'); if (!list.children.length) { add('assistant', cfg.greeting); msgs.forEach((m) => add(m.role, m.content)); showQ(); } inp.focus(); };
+  const close = () => { box.hidden = true; el.classList.remove('open'); document.body.classList.remove('chat-open'); };
+  const showQ = () => { qr.innerHTML = ''; if (userTurns > 0) return; (cfg.quickReplies || []).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => send(q); qr.appendChild(b); }); };
+  const maybeLead = () => {
+    if (leadSaved || leadBox.dataset.shown || userTurns < Math.max(2, (cfg.ctaAfter || 3))) return; leadBox.dataset.shown = '1';
+    leadBox.hidden = false; leadBox.innerHTML = '<p><b>Prefer a call back?</b> Leave your number and our team will confirm your appointment.</p>';
+    leadBox.appendChild(leadForm({ source: 'chat-form', label: 'Request call back', message: () => msgs.filter((m) => m.role === 'user').map((m) => m.content).join(' | ').slice(0, 800), data: () => ({ sid }), onDone: () => { leadSaved = true; store.set('sapphire_chat_lead', '1'); } }));
+  };
+  async function send(text) {
+    text = (text || '').trim(); if (!text || busy) return; busy = true; qr.innerHTML = ''; inp.value = '';
+    add('user', text); msgs.push({ role: 'user', content: text }); userTurns++; save();
+    const typing = add('assistant typing', '…'); typing.innerHTML = '<i></i><i></i><i></i>';
+    const r = await post('/api/chat', { sid, messages: msgs.slice(-14) }, 45000);
+    typing.remove(); busy = false;
+    if (r.ok) {
+      msgs.push({ role: 'assistant', content: r.data.reply }); save(); add('assistant', r.data.reply);
+      if (r.data.lead_saved) { leadSaved = true; store.set('sapphire_chat_lead', '1'); store.lset('sapphire_lead', '1'); leadBox.hidden = false; leadBox.innerHTML = '<p class="fmsg ok">✓ Request sent to the SAPPHIRE team. They will confirm shortly.</p>'; }
+      else maybeLead();
+    } else { msgs.pop(); userTurns--; save(); add('assistant', errText(r.data)); const a = document.createElement('a'); a.className = 'btn btn-wa sm'; a.target = '_blank'; a.rel = 'noopener'; a.href = waLink('Hello SAPPHIRE, I have a question.'); a.textContent = 'Chat on WhatsApp'; list.appendChild(a); }
+  }
+  $('.chat-fab', el).onclick = () => (box.hidden ? open() : close());
+  $('.cx', el).onclick = close; $('button', tip).onclick = () => { tip.hidden = true; store.set('sapphire_tip', '1'); };
+  $('.chat-in', el).onsubmit = (e) => { e.preventDefault(); send(inp.value); };
+  if (!store.get('sapphire_tip')) setTimeout(() => { if (box.hidden) tip.hidden = false; }, 9000);
+  window.SapphireChat = { open, send };
+  $$('[data-open-chat]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); open(); }));
+}
+
+/* ---------- Style Studio ---------- */
+const VIBES = ['Classic & Regal', 'Soft & Natural', 'Glam & Bold', 'Modern & Minimal', 'Creative & Editorial'];
+const MODES = {
+  bridal: { label: 'Bridal', occ: ['Wedding / Pheras', 'Reception', 'Engagement', 'Haldi', 'Sangeet'], vibes: VIBES, hairLabel: 'Hair length', hair: ['Short', 'Medium', 'Long', 'Very long'], gal: 'Bridal Makeup' },
+  party: { label: 'Party & Festive', occ: ['Sangeet / Cocktail', 'Diwali / Festive', 'Birthday / Anniversary', 'Pooja / Family function', 'Photoshoot'], vibes: VIBES, hairLabel: 'Hair length', hair: ['Short', 'Medium', 'Long', 'Very long'], gal: 'Party & Occasion Makeup' },
+  mehendi: { label: 'Mehendi', occ: ['Bridal mehendi', 'Sangeet / Haldi', 'Karwa Chauth', 'Festive / Eid / Teej', 'Casual'], vibes: ['Minimal & Modern', 'Arabic', 'Rajasthani Heritage', 'Bridal Storytelling'], hairLabel: 'Placement', hair: ['Palms only', 'Full hands', 'Hands & forearms', 'Hands & feet'], gal: 'Mehendi' },
+  hair: { label: 'Hair', occ: ['Wedding', 'Reception', 'Sangeet', 'Festive', 'Party'], vibes: ['Sleek & Polished', 'Soft Waves', 'Floral & Traditional', 'Braids & Updos', 'Creative'], hairLabel: 'Hair length', hair: ['Short', 'Medium', 'Long', 'Very long'], gal: 'Hair Art' },
+  kids: { label: 'Kids', occ: ['Birthday', 'Festive / Diwali', 'Wedding (flower girl / page boy)', 'Annual day', 'Photoshoot'], vibes: ['Princess', 'Traditional', 'Playful & Fun', 'Simple & Sweet'], hairLabel: 'Hair length', hair: ['Short', 'Medium', 'Long'], gal: "Kids' Styling" },
+  groom: { label: 'Groom', occ: ['Wedding', 'Reception', 'Engagement', 'Haldi / Sangeet', 'Photoshoot'], vibes: ['Royal & Traditional', 'Sharp & Modern', 'Natural & Clean', 'Statement'], hairLabel: 'Beard / hair', hair: ['Clean shave', 'Light stubble', 'Full beard', 'Not sure'], gal: 'Groom Styling' },
+};
+const JEWEL = ['Kundan', 'Polki', 'Gold temple', 'Diamond / AD', 'Pearls', 'Oxidised silver', 'Minimal / none'];
+const TONES = [['Warm / golden', '#d9a36a'], ['Cool / rosy', '#e3b3a5'], ['Neutral / olive', '#c39a76'], ['Deep / rich', '#8a5a3c'], ['Not sure', 'linear-gradient(135deg,#e8c9a8,#8a5a3c)']];
+
+function fileToJpeg(file, max = 900) {
+  return createImageBitmap(file).then((b) => { const s = Math.min(1, max / Math.max(b.width, b.height)); const c = document.createElement('canvas'); c.width = Math.round(b.width * s); c.height = Math.round(b.height * s); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const url = c.toDataURL('image/jpeg', 0.8); return { preview: url, data: url.split(',')[1], media_type: 'image/jpeg' }; });
+}
+function initStudio() {
+  const sec = $('#studio'); sec.hidden = false; $('#navStudio') && ($('#navStudio').hidden = false);
+  $('#studioTitle').textContent = X.cfg.studio.title; $('#studioIntro').textContent = X.cfg.studio.intro;
+  const st = { mode: 'bridal', occ: '', vibe: '', hair: '', tone: '', jewel: new Set(), photo: null };
+  const form = $('#studioForm'), out = $('#studioOut');
+  const chips = (arr, key, multi) => arr.map((v) => `<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+  function draw() {
+    const M = MODES[st.mode];
+    $('#modeTabs').innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" class="${k === st.mode ? 'on' : ''}" data-mode="${k}">${esc(m.label)}</button>`).join('');
+    $('#stOcc').innerHTML = chips(M.occ, 'occ'); $('#stVibe').innerHTML = chips(M.vibes, 'vibe'); $('#stHair').innerHTML = chips(M.hair, 'hair'); $('#stHairL').textContent = M.hairLabel;
+    $('#stJewel').innerHTML = chips(JEWEL, 'jewel'); $('#stTone').innerHTML = TONES.map(([n, c]) => `<button type="button" class="tone" data-k="tone" data-v="${esc(n)}" title="${esc(n)}"><i style="background:${c}"></i><span>${esc(n)}</span></button>`).join('');
+    $('#stOutfitRow').hidden = st.mode === 'groom' ? false : false;
+    $$('[data-k]', form).forEach((b) => { const k = b.dataset.k, v = b.dataset.v; const on = k === 'jewel' ? st.jewel.has(v) : st[k] === v; b.classList.toggle('on', on); });
+  }
+  form.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-mode],[data-k]'); if (!t) return;
+    if (t.dataset.mode) { st.mode = t.dataset.mode; st.occ = st.vibe = st.hair = ''; draw(); return; }
+    const k = t.dataset.k, v = t.dataset.v;
+    if (k === 'jewel') { st.jewel.has(v) ? st.jewel.delete(v) : st.jewel.add(v); } else st[k] = st[k] === v ? '' : v; draw();
+  });
+  const fileIn = $('#stPhoto'), prev = $('#stPrev');
+  if (!X.cfg.vision) $('#stPhotoRow').hidden = true;
+  fileIn.onchange = async () => { const f = fileIn.files[0]; if (!f) return; try { st.photo = await fileToJpeg(f); prev.innerHTML = `<img src="${st.photo.preview}" alt="Your outfit"><button type="button" id="stPhotoX">Remove</button>`; $('#stPhotoX').onclick = () => { st.photo = null; fileIn.value = ''; prev.innerHTML = ''; }; } catch (e) { prev.textContent = 'Could not read this image.'; } };
+  form.onsubmit = async (e) => {
+    e.preventDefault(); const btn = $('#stGo'); const fd = new FormData(form);
+    if (st.photo && !$('#stConsent').checked) { out.innerHTML = '<p class="fmsg err">Please tick the photo consent box, or remove the photo.</p>'; return; }
+    btn.disabled = true; const msgs = ['Reading your occasion…', 'Choosing your palette…', 'Matching jewellery & outfit…', 'Styling your hair…', 'Adding the finishing touches…']; let i = 0;
+    out.innerHTML = '<div class="studio-load"><div class="spin"></div><p id="stMsg">' + msgs[0] + '</p></div>'; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const iv = setInterval(() => { i = (i + 1) % msgs.length; const m = $('#stMsg'); if (m) m.textContent = msgs[i]; }, 2200);
+    const body = { mode: st.mode, inputs: { occasion: st.occ, outfit: fd.get('outfit'), jewellery: [...st.jewel].join(', '), undertone: st.tone, vibe: st.vibe, hair: st.hair, notes: fd.get('notes') } };
+    if (st.photo) body.image = { media_type: st.photo.media_type, data: st.photo.data };
+    const r = await post('/api/style', body, 70000); clearInterval(iv); btn.disabled = false;
+    if (!r.ok) { out.innerHTML = '<p class="fmsg err">' + esc(errText(r.data)) + '</p><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, I want help planning my look.')) + '">Chat on WhatsApp</a>'; return; }
+    render(r.data);
+  };
+  function render(p) {
+    const svc = X.C.services.find((s) => s.slug === p.recommended_service_slug) || X.C.services[0];
+    const gal = X.C.gallery.filter((g) => g.category === (MODES[p.mode] || {}).gal).slice(0, 3);
+    const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
+    out.innerHTML = `<article class="look"><header><small>YOUR PERSONAL LOOK</small><h3>${esc(p.look_name)}</h3><p class="tag">${esc(p.tagline)}</p></header><p>${esc(p.summary)}</p>
+    ${p.outfit_read ? `<p class="read">✦ We read your outfit: ${esc(p.outfit_read)}</p>` : ''}
+    <div class="pal">${p.palette.map((c) => `<div><i style="background:${esc(c.hex)}"></i><b>${esc(c.name)}</b><small>${esc(c.where)}</small></div>`).join('')}</div>
+    <div class="cols"><div><h4>Makeup</h4><ul>${li(p.makeup)}</ul></div><div><h4>Hair</h4><ul>${li(p.hair)}</ul></div></div>
+    <div class="cols"><div><h4>Nails</h4><p>${esc(p.nails)}</p></div><div><h4>Mehendi</h4><p>${esc(p.mehendi)}</p></div></div>
+    <p><b>Jewellery tip:</b> ${esc(p.jewellery_tip)}</p>
+    <div class="cols"><div><h4>Do</h4><ul>${li(p.dos)}</ul></div><div><h4>Avoid</h4><ul>${li(p.donts)}</ul></div></div>
+    ${gal.length ? `<h4>Inspiration from our work</h4><div class="insp">${gal.map((g) => `<img loading="lazy" src="${esc(X.img(g.image))}" alt="${esc(g.title)}">`).join('')}</div>` : ''}
+    <p class="cap">${esc(p.caption)}</p>
+    <div class="cta"><button class="btn btn-gold" id="lkBook">Book this look with SAPPHIRE</button><button class="btn btn-ghost-d" id="lkDl">Download look card</button><a class="btn btn-ghost-d" target="_blank" rel="noopener" href="${esc(waLink('Hello SAPPHIRE! My AI look plan: ' + p.look_name + ' — ' + p.tagline + '. I would like to book ' + svc.title + '.'))}">Share on WhatsApp</a><button class="btn btn-ghost-d" id="lkAgain">Design another</button></div>
+    <div id="lkForm" hidden></div><p class="disc">AI-generated suggestion for inspiration. Our artists will personalise the final look at your consultation. Not medical advice.</p></article>`;
+    $('#lkAgain').onclick = () => { out.innerHTML = ''; form.scrollIntoView({ behavior: 'smooth' }); };
+    $('#lkDl').onclick = () => lookCard(p);
+    $('#lkBook').onclick = () => { const b = $('#lkForm'); b.hidden = false; $('#lkBook').hidden = true; b.innerHTML = '<h4>Almost there — where should we call?</h4>'; b.appendChild(leadForm({ source: 'studio', service: svc.title, message: () => `AI look: ${p.look_name} — ${p.summary}`, data: () => ({ plan: p, inputs: body_inputs() }), label: 'Request appointment' })); };
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const body_inputs = () => ({ mode: st.mode, occasion: st.occ, vibe: st.vibe, undertone: st.tone, jewellery: [...st.jewel].join(', '), outfit: $('#stOutfit').value });
+  draw();
+}
+async function lookCard(p) {
+  try { await document.fonts.load('600 64px "Cormorant Garamond"'); await document.fonts.load('400 30px "Plus Jakarta Sans"'); } catch (e) {}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#142b5e'); gr.addColorStop(1, '#081530'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c9a86a'; g.lineWidth = 3; g.strokeRect(36, 36, W - 72, H - 72); g.lineWidth = 1; g.strokeRect(50, 50, W - 100, H - 100);
+  g.textAlign = 'center'; g.fillStyle = '#c9a86a'; g.font = '600 26px "Plus Jakarta Sans", sans-serif'; g.fillText('YOUR SAPPHIRE LOOK', W / 2, 140);
+  g.fillStyle = '#fff'; g.font = '600 84px "Cormorant Garamond", serif';
+  const wrap = (txt, x, y, mw, lh, maxLines = 6) => { const words = String(txt).split(' '); let line = '', n = 0; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > mw && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= maxLines) return y; } else line = t; } g.fillText(line, x, y); return y + lh; };
+  let y = wrap(p.look_name, W / 2, 250, 860, 92, 2);
+  g.fillStyle = '#c9a86a'; g.font = 'italic 40px "Cormorant Garamond", serif'; y = wrap(p.tagline, W / 2, y + 10, 860, 50, 2);
+  const n = p.palette.length, gap = Math.min(150, 860 / n), x0 = W / 2 - gap * (n - 1) / 2; y += 40;
+  p.palette.forEach((col, i) => { const cx = x0 + gap * i; g.beginPath(); g.arc(cx, y + 50, 44, 0, 7); g.fillStyle = col.hex; g.fill(); g.lineWidth = 3; g.strokeStyle = '#c9a86a'; g.stroke(); g.fillStyle = '#e8ecf8'; g.font = '500 22px "Plus Jakarta Sans", sans-serif'; g.fillText(col.name.slice(0, 16), cx, y + 130); g.fillStyle = '#aab6d3'; g.font = '400 19px "Plus Jakarta Sans", sans-serif'; g.fillText(col.where.slice(0, 14), cx, y + 158); });
+  y += 230; g.textAlign = 'left'; g.fillStyle = '#c9a86a'; g.font = '700 24px "Plus Jakarta Sans", sans-serif'; g.fillText('MAKEUP', 110, y); g.fillText('HAIR', 580, y);
+  g.fillStyle = '#e8ecf8'; g.font = '400 27px "Plus Jakarta Sans", sans-serif';
+  const col = (arr, x) => { let yy = y + 48; for (const t of arr.slice(0, 3)) { const words = ('• ' + t).split(' '); let line = ''; for (const w of words) { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > 400 && line) { g.fillText(line, x, yy); yy += 36; line = '  ' + w; } else line = tt; } g.fillText(line, x, yy); yy += 46; } };
+  col(p.makeup, 110); col(p.hair, 580);
+  g.textAlign = 'center'; g.fillStyle = '#c9a86a'; g.font = '400 54px "Great Vibes", cursive'; g.fillText('Look Beautiful · Feel Confident · Be You', W / 2, H - 170);
+  g.fillStyle = '#fff'; g.font = '600 34px "Cormorant Garamond", serif'; g.fillText('SAPPHIRE  ·  MUMBAI', W / 2, H - 112); g.fillStyle = '#aab6d3'; g.font = '400 22px "Plus Jakarta Sans", sans-serif'; g.fillText('sapphireforme.com  ·  AI-designed look plan', W / 2, H - 76);
+  c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sapphire-look-' + p.look_name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+}
+
+/* ---------- Wedding beauty planner ---------- */
+const PLAN = [
+  [-90, 'Lock your bridal artist & start skincare', 'Share your wedding dates with SAPPHIRE so your artists are reserved. Begin a simple routine: cleanse, moisturise, sunscreen. Drink plenty of water.'],
+  [-60, 'Bridal consultation & look-book', 'Finalise outfit and jewellery for each ceremony and plan every look together. Start regular hair oiling and book a trim.'],
+  [-45, 'Makeup & hair trial', 'Bring outfit swatches, jewellery photos and reference looks. Decide base, eyes, lips and hairstyle. Take trial photos in daylight.'],
+  [-30, 'Finalise the schedule for all events', 'Confirm the number of family members and bridesmaids to be styled and the artist arrival time for every ceremony.'],
+  [-14, 'Nail art & mehendi design finalised', 'Pick nail shapes/colours to match your outfits and approve your mehendi design. Avoid trying new skincare products from now on.'],
+  [-7, 'Last facial / clean-up & hair care', 'Schedule your final facial about a week before so skin settles. Keep hydrating and sleeping well.'],
+  [-3, 'Waxing & grooming', 'Do hair removal 2–3 days before, not on the day, to avoid irritation.'],
+  [-2, 'Mehendi day', 'Apply bridal mehendi 1–2 days before the ceremony so the colour deepens. Keep hands warm and avoid water after it dries.'],
+  [-1, 'Rest & final checks', 'Sleep early, keep outfits, jewellery and accessories ready, and reconfirm artist arrival time with SAPPHIRE.'],
+  [0, 'Your big day ✨', 'Eat well, stay hydrated, and enjoy every moment — your SAPPHIRE team takes care of the rest.'],
+];
+function initPlanner() {
+  const sec = $('#planner'); sec.hidden = false; $('#navPlanner') && ($('#navPlanner').hidden = false);
+  const form = $('#planForm'), out = $('#planOut'); const d = new Date(); d.setDate(d.getDate() + 1); $('#plDate').min = d.toISOString().slice(0, 10);
+  form.onsubmit = (e) => {
+    e.preventDefault(); const date = new Date($('#plDate').value + 'T09:00:00'); if (isNaN(date)) return;
+    const today = new Date(); today.setHours(0, 0, 0, 0); const evs = $$('input[name=ev]:checked', form).map((x) => x.value); const groom = $('#plGroom').checked;
+    const days = Math.round((date - today) / 86400000);
+    const items = PLAN.map(([off, t, txt]) => { const dt = new Date(date); dt.setDate(dt.getDate() + off); return { dt, off, t, txt, past: dt < today }; });
+    if (groom) items.splice(items.length - 1, 0, { dt: new Date(date.getTime() - 86400000 * 5), off: -5, t: 'Groom: haircut, beard shaping & skin prep', txt: 'Get the haircut and beard shaping done about 5 days before; plan the safa/sherwani look with SAPPHIRE.', past: false });
+    items.sort((a, b) => a.dt - b.dt);
+    const fmt = (x) => x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    out.innerHTML = `<div class="plan"><h3>Your beauty countdown · ${days} day${days === 1 ? '' : 's'} to go</h3>${evs.length ? `<p class="muted">Events: ${esc(evs.join(', '))}</p>` : ''}<ol>${items.map((it) => `<li class="${it.past ? 'past' : ''}"><span>${it.past ? 'Do ASAP' : fmt(it.dt)}</span><div><b>${esc(it.t)}</b><p>${esc(it.txt)}</p></div></li>`).join('')}</ol>
+    <div class="cta"><button class="btn btn-gold" id="plIcs">Add reminders to calendar</button><a class="btn btn-ghost-d" target="_blank" rel="noopener" href="${esc(waLink('Hello SAPPHIRE! My wedding is on ' + date.toDateString() + (evs.length ? ' (' + evs.join(', ') + ')' : '') + '. Please share availability.'))}">Check my date on WhatsApp</a></div>
+    <div id="plLead"></div><p class="disc">General guidance only, not medical advice. Consult a dermatologist for skin concerns.</p></div>`;
+    $('#plIcs').onclick = () => ics(items, date);
+    const lf = leadForm({ source: 'planner', service: 'Bridal & Wedding Styling Packages', event_date: () => date.toISOString().slice(0, 10), message: () => 'Wedding planner: ' + date.toDateString() + (evs.length ? ' | ' + evs.join(', ') : '') + (groom ? ' | groom styling' : ''), label: 'Ask SAPPHIRE to hold my date', note: 'We will call to check availability for your date. No spam.' });
+    $('#plLead').innerHTML = '<h4>Want SAPPHIRE to reserve your date?</h4>'; $('#plLead').appendChild(lf); out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+}
+function ics(items, wedding) {
+  const z = (n) => String(n).padStart(2, '0'), ds = (d) => d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate());
+  const t = (s) => String(s).replace(/[\\;,]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  let s = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//SAPPHIRE//Wedding Planner//EN\r\n';
+  items.filter((i) => i.dt >= today).forEach((i, n) => { const nx = new Date(i.dt); nx.setDate(nx.getDate() + 1); s += `BEGIN:VEVENT\r\nUID:sapphire-${ds(wedding)}-${n}@sapphireforme.com\r\nDTSTAMP:${ds(new Date())}T000000Z\r\nDTSTART;VALUE=DATE:${ds(i.dt)}\r\nDTEND;VALUE=DATE:${ds(nx)}\r\nSUMMARY:${t('SAPPHIRE: ' + i.t)}\r\nDESCRIPTION:${t(i.txt)}\r\nBEGIN:VALARM\r\nTRIGGER:-PT12H\r\nACTION:DISPLAY\r\nDESCRIPTION:${t(i.t)}\r\nEND:VALARM\r\nEND:VEVENT\r\n`; });
+  s += 'END:VCALENDAR'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/calendar' })); a.download = 'sapphire-wedding-countdown.ics'; a.click();
+}
+
+/* ---------- popup + sticky bar ---------- */
+function initPopup() {
+  const P = X.cfg.popup; if (store.lget('sapphire_lead') === '1') return; const seen = +store.lget('sapphire_popup') || 0; if (Date.now() - seen < 7 * 86400000) return;
+  let shown = false;
+  const show = () => {
+    if (shown || document.body.classList.contains('chat-open') || store.lget('sapphire_lead') === '1') return; shown = true; store.lset('sapphire_popup', Date.now());
+    const m = document.createElement('div'); m.className = 'pop'; m.innerHTML = `<div class="pop-box"><button class="mx" aria-label="Close">✕</button><small>SAPPHIRE · MUMBAI</small><h3>${esc(P.title)}</h3><p>${esc(P.text)}</p></div>`; document.body.appendChild(m);
+    const box = $('.pop-box', m); box.appendChild(leadForm({ source: 'popup', message: 'Popup callback request', label: P.buttonLabel, onDone: () => setTimeout(() => m.remove(), 2500) }));
+    const x = () => m.remove(); $('.mx', m).onclick = x; m.onclick = (e) => { if (e.target === m) x(); };
+  };
+  setTimeout(show, Math.max(3, P.delaySec) * 1000);
+  if (matchMedia('(hover:hover)').matches) document.addEventListener('mouseout', (e) => { if (e.clientY <= 0 && !e.relatedTarget) show(); });
+}
+function initSticky() {
+  const S = X.C.settings; const b = document.createElement('nav'); b.className = 'sticky'; b.setAttribute('aria-label', 'Quick actions');
+  b.innerHTML = `<a href="tel:${esc(S.phone.replace(/\s/g, ''))}">📞<span>Call</span></a><a target="_blank" rel="noopener" href="${esc(waLink('Hello SAPPHIRE, I would like to book an appointment.'))}">💬<span>WhatsApp</span></a>${X.cfg.features.chat ? '<a href="#" data-open-chat>✨<span>Ask Sia</span></a>' : ''}<a href="#contact" class="bk">🗓<span>Book</span></a>`;
+  document.body.appendChild(b); document.body.classList.add('has-sticky'); $$('[data-open-chat]', b).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.SapphireChat && window.SapphireChat.open(); }));
+}
+
+window.SapphireAI = {
+  init(ctx) {
+    X = ctx; const f = (X.cfg && X.cfg.features) || null; if (!f) return;
+    if (f.stickyBar) initSticky();
+    if (f.chat) initChat();
+    if (f.studio) initStudio();
+    if (f.planner) initPlanner();
+    if (f.popup) initPopup();
+    if (f.leadForm === false) { const fm = $('#form'); if (fm) fm.innerHTML = '<h3 style="color:#081530">Book via WhatsApp or call</h3><p>Please use the WhatsApp or call buttons to request your appointment.</p>'; }
+  },
+};
+})();
