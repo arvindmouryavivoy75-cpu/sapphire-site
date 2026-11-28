@@ -124,3 +124,14 @@ form.mini{display:flex;flex-direction:column;gap:8px;margin-top:10px}form.mini i
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 form.mini input[type=checkbox],.sform input[type=checkbox]{width:auto!important;flex:none;margin-top:3px}
 @media(max-width:900px){.lang{order:2;margin-left:auto}.burger{order:3;margin-left:8px}}
+
+/* wow features: date check, readiness quiz, install pill */
+.dc-box{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}.dc-box input{padding:13px 16px;border-radius:999px;border:1px solid rgba(201,168,106,.6);background:#fff;color:#081530;font:inherit;font-size:1rem;min-width:200px}
+.dc-out{max-width:520px;margin:16px auto 0;text-align:left}.dc-res{border-radius:18px;padding:18px 20px;background:#fff;color:#081530;border:1px solid #e8dfce}.dc-res.ok{border-left:5px solid #10a36d}.dc-res.no{border-left:5px solid #d97706}.dc-res h3{margin:0 0 6px;font-size:1.25rem}.dc-res p{margin:6px 0;color:#445}
+.dc-alt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.dc-alt button{border:1px solid #c9a86a;background:#fff;color:#081530;border-radius:999px;padding:8px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+.dc-meter{height:8px;border-radius:99px;background:#e8dfce;overflow:hidden;margin:8px 0 2px}.dc-meter i{display:block;height:100%;background:linear-gradient(90deg,#c9a86a,#d97706)}
+.rq{background:#fff;border:1px solid #e8dfce;border-radius:22px;padding:24px;margin-top:22px;box-shadow:0 12px 36px rgba(8,21,48,.07)}.rq-p{height:6px;background:#eee4cf;border-radius:99px;overflow:hidden;margin-bottom:18px}.rq-p i{display:block;height:100%;background:#c9a86a;transition:width .3s}
+.rq h3{font-size:1.2rem;margin:0 0 14px;color:#081530}.rq-a{display:flex;gap:10px;flex-wrap:wrap}.rq-a button{flex:1 1 140px;padding:13px;border-radius:14px;border:1.5px solid #c9a86a;background:#fff;color:#081530;font:inherit;font-weight:600;cursor:pointer}.rq-a button:hover{background:#c9a86a}
+.rq-score{font-family:var(--serif,Georgia,serif);font-size:3.4rem;color:#081530;line-height:1}.rq-score small{font-size:1rem;color:#778}.rq ul{padding-left:0;list-style:none;margin:12px 0}.rq li{padding:9px 0;border-bottom:1px solid #f0e8d6;color:#334}
+.pwa-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#081530;color:#fff;border:1px solid #c9a86a;border-radius:999px;padding:10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:.85rem}.pwa-pill button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;background:#c9a86a;color:#081530}.pwa-pill .x{background:transparent;color:#fff;padding:4px 8px}
+.dc-res h3,.dc-res p{color:#081530!important}.dc-res p{color:#445!important}.dc-res .fmsg{color:#0a7a50}

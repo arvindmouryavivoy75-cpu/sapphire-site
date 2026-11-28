@@ -336,6 +336,74 @@ async function initBooking() {
   draw();
 }
 
+/* ---------- instant date check ---------- */
+async function initDateCheck() {
+  let av; try { const r = await fetch(X.API + '/api/availability'); if (!r.ok) return; av = await r.json(); } catch (e) { return; }
+  const sec = $('#datecheck'); if (!sec) return; sec.hidden = false; const un = new Set(av.unavailable);
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const minD = new Date(t0); minD.setDate(minD.getDate() + av.minAdvanceDays); const maxD = new Date(t0); maxD.setDate(maxD.getDate() + av.horizonDays);
+  const inp = $('#dcDate'), out = $('#dcOut'); inp.min = iso(minD); inp.max = iso(maxD);
+  const nice = (k) => new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const free = (from, n) => { const r = []; const d = new Date(from); for (let i = 0; i < 120 && r.length < n; i++) { d.setDate(d.getDate() + 1); if (d >= minD && d <= maxD && !un.has(iso(d))) r.push(iso(d)); } return r; };
+  function check() {
+    const v = inp.value; if (!v) { out.innerHTML = ''; return; } const d = new Date(v + 'T00:00:00'); X.track('datecheck');
+    if (d < minD) { out.innerHTML = '<div class="dc-res no"><h3>That date is too soon</h3><p>We need at least ' + av.minAdvanceDays + ' days notice. Please message us on WhatsApp for last-minute help.</p><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, I need a last-minute booking for ' + v)) + '">WhatsApp us</a></div>'; return; }
+    if (d > maxD) { out.innerHTML = '<div class="dc-res no"><h3>Bookings open later</h3><p>That date is beyond our booking window. Message us and we will note your interest.</p></div>'; return; }
+    const days = Math.round((d - t0) / 86400000), months = Math.round(days / 30);
+    const taken = [...un].filter((k) => k >= iso(minD) && k <= iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)) && k >= iso(new Date(d.getFullYear(), d.getMonth(), 1))).length, dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const meter = taken ? '<div class="dc-meter"><i style="width:' + Math.min(100, Math.round(taken / dim * 100)) + '%"></i></div><p style="font-size:.8rem">' + taken + ' date' + (taken > 1 ? 's' : '') + ' already full in ' + esc(d.toLocaleString('en-IN', { month: 'long' })) + '.</p>' : '';
+    const tip = days > 120 ? 'You are planning ahead, which is the best time to lock your trial.' : days > 45 ? 'Good timing. Book your trial soon so we can fine-tune your look.' : 'Your date is close. Reserve now so your slot is not taken.';
+    if (un.has(v)) {
+      const alt = free(d, 3);
+      out.innerHTML = '<div class="dc-res no"><h3>That date is fully booked</h3><p>' + esc(nice(v)) + ' has no artist slots left. Nearby dates that are open:</p><div class="dc-alt">' + alt.map((k) => '<button type="button" data-k="' + k + '">' + esc(new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short' })) + '</button>').join('') + '</div><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, my date ' + v + ' shows as full. Can you check for a waitlist or another artist?')) + '">Ask about a waitlist</a></div>'; X.track('datecheck:full');
+    } else {
+      out.innerHTML = '<div class="dc-res ok"><h3>Good news, ' + esc(nice(v)) + ' is open ✓</h3><p>' + esc(tip) + '</p>' + meter + '<div id="dcForm"></div></div>'; X.track('datecheck:free');
+      $('#dcForm', out).appendChild(leadForm({ source: 'booking', service: 'Bridal / Family Package', event_date: v, message: 'Date check: ' + v + ' shown as available', label: 'Hold this date — request callback', note: 'We will call to confirm. No payment online.' }));
+    }
+  }
+  inp.onchange = check; $('#dcGo').onclick = check;
+  out.onclick = (e) => { const b = e.target.closest('button[data-k]'); if (b) { inp.value = b.dataset.k; check(); } };
+}
+
+/* ---------- bridal readiness quiz ---------- */
+const RQ = [
+  ['Is your wedding date and venue confirmed?', 'Lock your date and venue first. Every other booking depends on it.'],
+  ['Have you finalised your main outfit (lehenga / saree)?', 'Finalise your outfit so your artist can match base, lip and jewellery to it.'],
+  ['Is your makeup artist booked, with a trial planned?', 'Book your artist and a trial 3 to 5 months ahead. Good dates fill early.'],
+  ['Have you followed a simple skincare routine for 3+ months?', 'Start cleanse, moisturise and SPF now. Skin that is cared for early needs less covering.'],
+  ['Is your hair plan (cut, colour, treatment) decided?', 'Do any cut, colour or treatment at least 6 weeks before. Not in the last week.'],
+  ['Do you know your base finish (dewy, satin or matte) and undertone?', 'Decide your base finish and undertone at the trial. Our Style Studio can give you ideas.'],
+  ['Have you planned jewellery, dupatta and draping with your artist?', 'Share photos of your jewellery and dupatta with your artist so hair and draping are planned together.'],
+  ['Is your wedding-morning timeline and emergency kit ready?', 'Write a simple morning timeline and pack a touch-up kit. Our free Bridal Beauty Kit has the list.'],
+];
+function initReadiness() {
+  const sec = $('#ready'); if (!sec) return; sec.hidden = false; const box = $('#rqBox'); let i = 0; const ans = [];
+  function q() {
+    if (i >= RQ.length) return done();
+    box.innerHTML = '<div class="rq-p"><i style="width:' + Math.round(i / RQ.length * 100) + '%"></i></div><p style="margin:0 0 6px;font-size:.8rem;color:#778">Question ' + (i + 1) + ' of ' + RQ.length + '</p><h3>' + esc(RQ[i][0]) + '</h3><div class="rq-a"><button type="button" data-v="1">Yes</button><button type="button" data-v="0">Not yet</button></div>';
+  }
+  box.onclick = (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; ans[i] = +b.dataset.v; if (i === 0) X.track('readiness:start'); i++; q(); };
+  function done() {
+    const yes = ans.filter(Boolean).length, score = Math.round(yes / RQ.length * 100);
+    const tier = score >= 75 ? 'Glow-ready ✨ You are well prepared.' : score >= 40 ? 'On track. A few things to lock in.' : 'Time to start. We will help you step by step.';
+    const todo = RQ.filter((_, k) => !ans[k]).map((r) => r[1]);
+    box.innerHTML = '<div class="center" style="text-align:center"><div class="rq-score">' + score + '<small>/100</small></div><p style="font-weight:600;color:#081530">' + esc(tier) + '</p></div>' + (todo.length ? '<h3 style="margin-top:18px">Your to-do list</h3><ul>' + todo.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p>Everything is in place. Book your trial and enjoy the countdown!</p>') + '<div id="rqForm"></div><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc('https://wa.me/?text=' + encodeURIComponent('My Bridal Readiness Score is ' + score + '/100 on SAPPHIRE. Check yours: ' + location.origin + '/#ready')) + '">Share my score on WhatsApp</a> <button type="button" class="btn btn-line sm" id="rqAgain">Retake</button>';
+    $('#rqAgain').onclick = () => { i = 0; ans.length = 0; q(); }; X.track('readiness:done');
+    $('#rqForm').appendChild(leadForm({ source: 'budget', service: 'Bridal Readiness Score', message: () => 'Readiness score ' + score + '/100. Pending: ' + (todo.length ? todo.length + ' items' : 'none'), data: () => ({ score, pending: RQ.filter((_, k) => !ans[k]).map((r) => r[0]) }), label: 'Get help with my to-do list', note: 'Our team will message you tips and availability. No spam.' }));
+  }
+  q();
+}
+
+/* ---------- install-as-app pill ---------- */
+function initInstall() {
+  if (store.lget('sapphire_pwa_x')) return; let ev = null;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); ev = e; const p = document.createElement('div'); p.className = 'pwa-pill'; p.innerHTML = '<span>Add SAPPHIRE to your home screen</span><button type="button" class="in">Install</button><button type="button" class="x" aria-label="Dismiss">✕</button>'; document.body.appendChild(p);
+    $('.in', p).onclick = async () => { p.remove(); try { await ev.prompt(); X.track('pwa:install'); } catch (err) {} };
+    $('.x', p).onclick = () => { p.remove(); store.lset('sapphire_pwa_x', '1'); };
+  });
+}
+
 window.SapphireAI = {
   init(ctx) {
     X = ctx; const f = (X.cfg && X.cfg.features) || null; if (!f) return;
@@ -345,9 +413,10 @@ window.SapphireAI = {
     if (f.studio) initStudio();
     if (f.planner) initPlanner();
     if (f.popup) initPopup();
-    if (f.booking) initBooking();
+    if (f.booking) { initBooking(); initDateCheck(); }
+    initInstall();
     if (f.offer && X.cfg.offer) initOffer();
-    if (f.budget) initKit();
+    if (f.budget) { initKit(); initReadiness(); }
     if (f.leadForm === false) { const fm = $('#form'); if (fm) fm.innerHTML = '<h3 style="color:#081530">Book via WhatsApp or call</h3><p>Please use the WhatsApp or call buttons to request your appointment.</p>'; }
   },
 };
