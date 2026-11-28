@@ -417,6 +417,29 @@ function initTimeline() {
   };
 }
 
+/* ---------- Mumbai season guide ---------- */
+function initSeason() {
+  const sec = $('#season'); if (!sec) return; sec.hidden = false; const f = $('#ssForm'), out = $('#ssOut'), sel = $('#ssMonth');
+  const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const now = new Date().getMonth(); sel.innerHTML = MN.map((m, i) => '<option value="' + i + '"' + (i === (now + 3) % 12 ? ' selected' : '') + '>' + m + '</option>').join('');
+  const S = {
+    winter: { name: 'Cool and dry season', months: 'Nov to Feb', feel: 'The most comfortable months for long makeup wear. Skin tends to be drier, so prep matters more than sweat-proofing.', skin: ['Start a simple moisturising routine 2 to 3 weeks before. Dry flakes show under foundation.', 'Use a hydrating primer and a satin or dewy base rather than heavy matte.', 'Lips crack easily, so exfoliate gently and use balm in the days before.'], hair: ['Dry air makes hair frizzy. Ask for a light serum finish and avoid over-spraying.', 'Open hair and soft curls hold well in this weather.'], day: ['Evening and night events can be chilly outdoors. Keep a shawl or stole ready so your outfit is not covered by a jacket at the last minute.', 'Morning mandap time can feel cold. Warm up the room before your artist begins.'] },
+    summer: { name: 'Hot and humid season', months: 'Mar to May', feel: 'Heat and sweat are the main enemy. Think long-wear, light layers and shade.', skin: ['Use a mattifying or oil-control primer and set the T-zone well.', 'Pick a waterproof or long-wear base and cream blush that sits into the skin.', 'Skip heavy skin prep the night before. Keep it light so it does not turn greasy.'], hair: ['Sweat and heat make loose hair stick. A neat bun or braided style stays comfortable longer.', 'Pin dupatta and veil firmly. Sweaty hands pull them out of place.'], day: ['Schedule makeup as late as the muhurat allows, so you are not sitting in heat after you are done.', 'Carry blotting paper, a mini fan and water, and ask someone to hold them for you.'] },
+    monsoon: { name: 'Monsoon season', months: 'Jun to Sep', feel: 'Rain, humidity and traffic. Waterproof products and extra travel time are the whole plan.', skin: ['Choose waterproof mascara, eyeliner and brow product. Smudge-proof eyes matter most.', 'A good primer and setting spray help makeup survive damp air.', 'Keep the base light. Heavy layers slide in humidity.'], hair: ['Humidity makes hair frizz. Ask for anti-frizz prep and a secure style such as a bun or braid.', 'Pin everything twice. Wind and damp make loose styles fall.'], day: ['Add at least 30 to 45 extra minutes to your artist travel time. Rain can stall Mumbai traffic.', 'Keep an umbrella and a spare dupatta or saree pallu ready, and plan a covered drop-off point at the venue.', 'Pack a small kit: tissues, blotting sheets, lip colour and a mini hairspray for touch-ups.'] },
+    humid: { name: 'Post-monsoon humid heat', months: 'October', feel: 'The rain eases but the air stays heavy and warm. Treat it like a milder summer.', skin: ['Use an oil-control primer and a long-wear base.', 'Waterproof eye products are still a smart choice if showers return.'], hair: ['Humidity can still cause frizz. Secure styles last better than loose ones.'], day: ['Add some extra travel time in case of leftover showers.', 'Carry blotting paper and keep outdoor photo sessions short and shaded.'] }
+  };
+  const sea = (m) => (m >= 5 && m <= 8) ? 'monsoon' : (m >= 2 && m <= 4) ? 'summer' : m === 9 ? 'humid' : 'winter';
+  f.onsubmit = (e) => {
+    e.preventDefault(); const m = +sel.value, v = $('#ssVenue').value, s = S[sea(m)];
+    const vt = v === 'out' ? ['Outdoor venue: ask for a shaded waiting spot for photos, and avoid long direct-sun sessions right after makeup.', 'Keep your touch-up kit with a trusted person who stays close to you.'] : v === 'mix' ? ['Going between outdoors and AC changes how skin behaves, so touch up after you enter the hall.', 'Keep a small kit with a family member for the switch.'] : ['AC halls are cool, but the journey to the venue is the hot part. Keep the car cool and avoid touching your face on the way.'];
+    const li = (a) => '<ul class="ss-list">' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    const text = 'My ' + MN[m] + ' wedding plan (' + s.name + '):\n' + [].concat(s.skin, s.hair, s.day, vt).map((x) => '- ' + x).join('\n') + '\n\nvia SAPPHIRE';
+    out.innerHTML = '<div class="dc-res ok"><h3>' + esc(MN[m]) + ': ' + esc(s.name) + '</h3><p>' + esc(s.feel) + '</p><h4>Makeup and skin</h4>' + li(s.skin) + '<h4>Hair and draping</h4>' + li(s.hair) + '<h4>Day plan</h4>' + li(s.day.concat(vt)) + '<p style="font-size:.8rem">General guidance for Mumbai weather. Your SAPPHIRE artist adjusts products to your skin type at the trial.</p><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc('https://wa.me/?text=' + encodeURIComponent(text)) + '">Share on WhatsApp</a><div id="ssLead" style="margin-top:12px"></div></div>';
+    X.track('season:view');
+    $('#ssLead', out).appendChild(leadForm({ source: 'budget', service: 'Season-proof makeup plan', message: text, data: () => ({ month: MN[m], venue: v }), label: 'Book a trial for my month', note: 'We will call to confirm your date and trial.' }));
+  };
+}
+
 /* ---------- install-as-app pill ---------- */
 function initInstall() {
   if (store.lget('sapphire_pwa_x')) return; let ev = null;
@@ -439,7 +462,7 @@ window.SapphireAI = {
     if (f.booking) { initBooking(); initDateCheck(); }
     initInstall();
     if (f.offer && X.cfg.offer) initOffer();
-    if (f.budget) { initKit(); initReadiness(); initTimeline(); }
+    if (f.budget) { initKit(); initReadiness(); initTimeline(); initSeason(); }
     if (f.leadForm === false) { const fm = $('#form'); if (fm) fm.innerHTML = '<h3 style="color:#081530">Book via WhatsApp or call</h3><p>Please use the WhatsApp or call buttons to request your appointment.</p>'; }
   },
 };
