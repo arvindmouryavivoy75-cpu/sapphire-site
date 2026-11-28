@@ -135,3 +135,11 @@ form.mini input[type=checkbox],.sform input[type=checkbox]{width:auto!important;
 .rq-score{font-family:var(--serif,Georgia,serif);font-size:3.4rem;color:#081530;line-height:1}.rq-score small{font-size:1rem;color:#778}.rq ul{padding-left:0;list-style:none;margin:12px 0}.rq li{padding:9px 0;border-bottom:1px solid #f0e8d6;color:#334}
 .pwa-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#081530;color:#fff;border:1px solid #c9a86a;border-radius:999px;padding:10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:.85rem}.pwa-pill button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;background:#c9a86a;color:#081530}.pwa-pill .x{background:transparent;color:#fff;padding:4px 8px}
 .dc-res h3,.dc-res p{color:#081530!important}.dc-res p{color:#445!important}.dc-res .fmsg{color:#0a7a50}
+
+/* nav fit with the wider logo + install pill placement */
+.nav nav a,.nav .btn{white-space:nowrap}.nav .logo img{height:40px;width:auto;display:block}
+@media(min-width:901px) and (max-width:1700px){.nav{gap:14px;padding:10px 20px}.nav nav{gap:14px;font-size:.8rem}.nav .btn{padding:11px 18px;font-size:.82rem}}
+@media(min-width:901px) and (max-width:1250px){.nav nav{gap:10px;font-size:.76rem}.nav .logo img{height:34px}}
+@media(max-width:900px){.nav .logo img{height:44px}}
+.pwa-pill{left:16px;transform:none;bottom:20px;max-width:calc(100vw - 100px)}
+@media(max-width:760px){.pwa-pill{bottom:84px;left:12px;font-size:.8rem;padding:8px 12px}}
