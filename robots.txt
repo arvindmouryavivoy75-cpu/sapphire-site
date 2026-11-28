@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Sitemap: https://sapphireforme.com/sitemap.xml
+Sitemap: https://www.sapphireforme.com/sitemap.xml
