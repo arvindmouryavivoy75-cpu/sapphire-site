@@ -394,6 +394,29 @@ function initReadiness() {
   q();
 }
 
+/* ---------- wedding-morning timeline ---------- */
+function initTimeline() {
+  const sec = $('#timeline'); if (!sec) return; sec.hidden = false; const f = $('#tlForm'), out = $('#tlOut');
+  const hm = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'PM' : 'AM'; return ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + ' ' + ap; };
+  f.onsubmit = (e) => {
+    e.preventDefault(); const [H, M] = $('#tlTime').value.split(':').map(Number); if (isNaN(H)) return;
+    const svcs = $$('input[type=checkbox]:checked', f).map((c) => c.value.split('|')); if (!svcs.length) { out.innerHTML = '<div class="dc-res no"><p>Please choose at least one service.</p></div>'; return; }
+    const extra = Math.max(0, Math.min(10, +$('#tlExtra').value || 0)), travel = +$('#tlTravel').value;
+    const ready = H * 60 + M, photoBuf = 30, setup = 15, work = svcs.reduce((a, s) => a + +s[2], 0) + extra * 30;
+    let t = ready - photoBuf - work; const steps = [];
+    const start = t; steps.push([start - setup - travel - 90, 'Wake up, light breakfast and water. Hair washed the night before, not the morning.']);
+    if (travel) steps.push([start - setup - travel, 'Your artist leaves for your venue (allow extra for Mumbai traffic).']);
+    steps.push([start - setup, 'Artist arrives and sets up near a window with good daylight.']);
+    svcs.forEach((s) => { steps.push([t, s[1] + ' (about ' + s[2] + ' min)']); t += +s[2]; });
+    if (extra) { steps.push([t, extra + ' family member' + (extra > 1 ? 's' : '') + ' (about 30 min each)']); t += extra * 30; }
+    steps.push([t, 'Final touch-ups, outfit check and photos buffer.']); steps.push([ready, 'You are ready ✨']);
+    const text = 'My wedding-morning timeline (SAPPHIRE):\n' + steps.map((s) => hm(s[0]) + ' - ' + s[1]).join('\n');
+    out.innerHTML = '<div class="dc-res ok"><h3>Your timeline</h3><ul class="tl-list">' + steps.map((s) => '<li><b>' + hm(s[0]) + '</b><span>' + esc(s[1]) + '</span></li>').join('') + '</ul><p style="font-size:.8rem">Typical durations. Your SAPPHIRE artist confirms the exact plan after your trial.</p><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc('https://wa.me/?text=' + encodeURIComponent(text)) + '">Share on WhatsApp</a><div id="tlLead" style="margin-top:12px"></div></div>';
+    X.track('timeline:build');
+    $('#tlLead', out).appendChild(leadForm({ source: 'budget', service: 'Wedding-day timeline', message: text, data: () => ({ ready: hm(ready), travel, services: svcs.map((s) => s[0]), extra }), label: 'Ask SAPPHIRE to plan my morning', note: 'We will call to confirm your date and timing.' }));
+  };
+}
+
 /* ---------- install-as-app pill ---------- */
 function initInstall() {
   if (store.lget('sapphire_pwa_x')) return; let ev = null;
@@ -416,7 +439,7 @@ window.SapphireAI = {
     if (f.booking) { initBooking(); initDateCheck(); }
     initInstall();
     if (f.offer && X.cfg.offer) initOffer();
-    if (f.budget) { initKit(); initReadiness(); }
+    if (f.budget) { initKit(); initReadiness(); initTimeline(); }
     if (f.leadForm === false) { const fm = $('#form'); if (fm) fm.innerHTML = '<h3 style="color:#081530">Book via WhatsApp or call</h3><p>Please use the WhatsApp or call buttons to request your appointment.</p>'; }
   },
 };

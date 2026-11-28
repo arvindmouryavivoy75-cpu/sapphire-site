@@ -143,3 +143,6 @@ form.mini input[type=checkbox],.sform input[type=checkbox]{width:auto!important;
 @media(max-width:900px){.nav .logo img{height:44px}}
 .pwa-pill{left:16px;transform:none;bottom:20px;max-width:calc(100vw - 100px)}
 @media(max-width:760px){.pwa-pill{bottom:84px;left:12px;font-size:.8rem;padding:8px 12px}}
+
+.tl-form{display:grid;gap:14px;margin-top:22px;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,106,.35);border-radius:20px;padding:22px}.tl-form label{display:grid;gap:6px;font-size:.85rem;color:#dfe5f3}.tl-form input[type=time],.tl-form input[type=number],.tl-form select{padding:12px;border-radius:12px;border:1px solid rgba(201,168,106,.5);background:#fff;color:#081530;font:inherit;font-size:1rem}.tl-form fieldset{border:1px solid rgba(201,168,106,.35);border-radius:14px;padding:10px 14px;display:flex;gap:8px 18px;flex-wrap:wrap}.tl-form legend{color:#c9a86a;font-size:.8rem;padding:0 6px}.tl-form .ck{display:flex;align-items:center;gap:8px;grid-auto-flow:column}.tl-form .ck input{width:auto}
+.tl-list{list-style:none;padding:0;margin:10px 0}.tl-list li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #f0e8d6}.tl-list b{min-width:78px;color:#081530}.tl-list span{color:#334}
