@@ -31,7 +31,7 @@ function leadForm({ source, service, message, data, event_date, label = 'Request
     const msg = typeof message === 'function' ? message() : message;
     const r = await post('/api/lead', { name: fd.get('name'), phone: fd.get('phone'), hp: fd.get('hp'), source, service: typeof service === 'function' ? service() : service, message: msg, event_date: typeof event_date === 'function' ? event_date() : event_date, data: typeof data === 'function' ? data() : data }, 15000);
     if (r.ok) { X.track('lead:' + source); m.className = 'fmsg ok'; m.textContent = 'Thank you! SAPPHIRE will contact you shortly to confirm.'; store.lset('sapphire_lead', '1'); b.hidden = true; if (onDone) onDone(); }
-    else { b.disabled = false; m.className = 'fmsg err'; m.innerHTML = r.status === 400 ? 'Please check your name and phone number.' : 'Could not send. <a target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, please call me back. ' + (fd.get('name') || '') + ' ' + (fd.get('phone') || ''))) + '">Message us on WhatsApp instead</a>.'; }
+    else { b.disabled = false; m.className = 'fmsg err'; m.innerHTML = r.status === 409 ? 'Sorry, that date was just taken. Please pick another date.' : r.status === 400 ? 'Please check your name and phone number.' : 'Could not send. <a target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, please call me back. ' + (fd.get('name') || '') + ' ' + (fd.get('phone') || ''))) + '">Message us on WhatsApp instead</a>.'; }
   };
   return f;
 }
@@ -273,6 +273,30 @@ function initKit() {
   } }));
 }
 
+/* ---------- booking calendar ---------- */
+async function initBooking() {
+  let av; try { const r = await fetch(X.API + '/api/availability'); if (!r.ok) return; av = await r.json(); } catch (e) { return; }
+  const sec = $('#booking'); sec.hidden = false; const un = new Set(av.unavailable);
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const minD = new Date(t0); minD.setDate(minD.getDate() + av.minAdvanceDays); const maxD = new Date(t0); maxD.setDate(maxD.getDate() + av.horizonDays);
+  let cur = new Date(minD.getFullYear(), minD.getMonth(), 1), sel = '';
+  const cal = $('#bkCal'), formBox = $('#bkForm');
+  function draw() {
+    const y = cur.getFullYear(), m = cur.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    let g = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<b>${d}</b>`).join('') + '<span></span>'.repeat(first);
+    for (let d = 1; d <= days; d++) { const dt = new Date(y, m, d), k = iso(dt), bad = dt < minD || dt > maxD || un.has(k); g += `<button type="button" data-d="${k}" class="${bad ? 'off' : ''}${k === sel ? ' on' : ''}" ${bad ? 'disabled' : ''}>${d}</button>`; }
+    cal.innerHTML = `<div class="calh"><button type="button" data-n="-1" aria-label="Previous month">‹</button><b>${cur.toLocaleString('en-IN', { month: 'long', year: 'numeric' })}</b><button type="button" data-n="1" aria-label="Next month">›</button></div><div class="calg">${g}</div><p class="cald"><i class="free"></i> Available <i class="busy"></i> Unavailable</p>`;
+  }
+  cal.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n) { cur = new Date(cur.getFullYear(), cur.getMonth() + (+b.dataset.n), 1); draw(); return; } if (b.dataset.d) { sel = b.dataset.d; draw(); X.track('booking:date'); form(); } };
+  function form() {
+    const nice = new Date(sel + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    formBox.innerHTML = `<h3>${esc(nice)}</h3><label>Service<select id="bkSvc">${X.C.services.map((s) => `<option>${esc(s.title)}</option>`).join('')}<option>Bridal / Family Package</option></select></label><label>Preferred time<select id="bkTime"><option>Early morning (before 8 AM)</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label><label>Area in Mumbai<input id="bkArea" placeholder="e.g. Andheri West" maxlength="80"></label>`;
+    formBox.appendChild(leadForm({ source: 'booking', service: () => $('#bkSvc').value, event_date: () => sel, message: () => `Booking request for ${sel} (${$('#bkTime').value}) — area: ${$('#bkArea').value}`, data: () => ({ area: $('#bkArea').value, time: $('#bkTime').value }), label: 'Request this date', note: X.cfg.booking.note, onDone: () => { X.track('booking:request'); const u = new Set(); } }));
+    formBox.addEventListener('submit', () => {}, { once: true });
+  }
+  draw();
+}
+
 window.SapphireAI = {
   init(ctx) {
     X = ctx; const f = (X.cfg && X.cfg.features) || null; if (!f) return;
@@ -282,6 +306,7 @@ window.SapphireAI = {
     if (f.studio) initStudio();
     if (f.planner) initPlanner();
     if (f.popup) initPopup();
+    if (f.booking) initBooking();
     if (f.offer && X.cfg.offer) initOffer();
     if (f.budget) initKit();
     if (f.leadForm === false) { const fm = $('#form'); if (fm) fm.innerHTML = '<h3 style="color:#081530">Book via WhatsApp or call</h3><p>Please use the WhatsApp or call buttons to request your appointment.</p>'; }
