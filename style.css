@@ -114,3 +114,7 @@ form.mini{display:flex;flex-direction:column;gap:8px;margin-top:10px}form.mini i
 
 .lang{display:flex;gap:2px;margin:0 10px;border:1px solid #d9d2c0;border-radius:999px;padding:2px}.lang button{border:0;background:none;padding:4px 9px;border-radius:999px;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;color:var(--navy)}.lang button.on{background:var(--navy);color:#fff}
 @media(max-width:900px){.lang{margin:0 6px}}
+
+.gate{background:rgba(255,255,255,.07);border:1px solid rgba(201,168,106,.4);border-radius:18px;padding:22px;margin-bottom:18px;color:#e8ecf8}.gate h3{color:#fff;font-size:1.6rem}.gate ul{padding-left:0;list-style:none;margin:8px 0}.gate li{margin:6px 0}.gate .steps{font-size:.88rem;color:#aab6d3}.gate form.mini input:not([name=hp]){background:#fff}.gate .chk{color:#cfd6e6;font-size:.74rem}.gnote{color:var(--gold);margin:0 0 10px}
+.chat-lead .chk{font-size:.7rem;color:#555}.chat-lead form.mini{gap:6px}
+[hidden]{display:none!important}

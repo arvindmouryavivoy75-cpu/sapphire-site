@@ -10,6 +10,7 @@ const ERR = {
   ai_busy: 'Our assistant is very busy right now. Please try again in a minute or message us on WhatsApp.',
   ai_not_configured: 'This tool is temporarily unavailable. Please message us on WhatsApp.',
   feature_off: 'This tool is currently unavailable.',
+  limit_reached: 'You have used all your free looks. Our artists can design the real thing for you — book a consultation!',
 };
 async function post(path, body, timeout = 60000) {
   if (!X.API) return { ok: false, status: 0, data: { error: 'no_api' } };
@@ -21,6 +22,23 @@ async function post(path, body, timeout = 60000) {
 }
 const errText = (d) => ERR[d && d.error] || 'Something went wrong. Please try again, or message us on WhatsApp.';
 const waLink = (t) => X.wa(t);
+
+
+/* ---------- free-tools membership gate ---------- */
+const mem = { get() { try { return JSON.parse(store.lget('sapphire_member') || 'null'); } catch (e) { return null; } }, set(m) { store.lset('sapphire_member', JSON.stringify(m)); }, clear() { try { localStorage.removeItem('sapphire_member'); } catch (e) {} } };
+const gateOn = () => !!(X.cfg.gate && X.cfg.gate.enabled);
+function joinForm({ label = 'Unlock free access', onJoined }) {
+  const f = document.createElement('form'); f.className = 'mini';
+  f.innerHTML = `<input name="name" placeholder="Your name" required maxlength="80" autocomplete="name"><input name="phone" type="tel" placeholder="Mobile number (India)" required pattern="(\\+?91)?[\\s-]?[6-9][0-9\\s-]{9,12}" autocomplete="tel"><input name="email" type="email" placeholder="Email (optional)" autocomplete="email"><input name="hp" tabindex="-1" autocomplete="off" style="display:none"><label class="chk"><input type="checkbox" name="consent" required> I agree that SAPPHIRE may contact me on this number about my enquiry and offers. I can opt out anytime.</label><button class="btn btn-gold" type="submit">${esc(label)}</button><p class="fmsg" role="status"></p>`;
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const fd = new FormData(f), m = $('.fmsg', f), b = $('button', f); b.disabled = true; m.className = 'fmsg'; m.textContent = 'One moment…';
+    const r = await post('/api/join', { name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), hp: fd.get('hp'), consent: !!fd.get('consent') }, 15000);
+    if (r.ok && r.data.ticket) { mem.set({ ticket: r.data.ticket, name: r.data.name, studioLeft: r.data.studioLeft }); store.lset('sapphire_lead', '1'); X.track('member:join'); if (onJoined) onJoined(mem.get()); }
+    else { b.disabled = false; m.className = 'fmsg err'; m.textContent = r.status === 400 ? 'Please enter a valid 10-digit Indian mobile number and tick the consent box.' : errText(r.data); }
+  };
+  return f;
+}
+const tk = () => { const m = mem.get(); return m ? m.ticket : undefined; };
 
 /* ---------- reusable lead mini-form ---------- */
 function leadForm({ source, service, message, data, event_date, label = 'Request callback', note = '', onDone }) {
@@ -58,17 +76,23 @@ function initChat() {
     leadBox.hidden = false; leadBox.innerHTML = '<p><b>Prefer a call back?</b> Leave your number and our team will confirm your appointment.</p>';
     leadBox.appendChild(leadForm({ source: 'chat-form', label: 'Request call back', message: () => msgs.filter((m) => m.role === 'user').map((m) => m.content).join(' | ').slice(0, 800), data: () => ({ sid }), onDone: () => { leadSaved = true; store.set('sapphire_chat_lead', '1'); } }));
   };
+  function askJoin(pending) {
+    qr.innerHTML = ''; leadBox.hidden = false; leadBox.innerHTML = '<p><b>Keep chatting — it\'s free.</b> Tell us who you are so Sia can continue and our team can follow up if you want a booking. Your number is only used by SAPPHIRE.</p>';
+    leadBox.appendChild(joinForm({ label: 'Continue chatting', onJoined: () => { leadBox.hidden = true; leadBox.innerHTML = ''; send(pending); } }));
+  }
   async function send(text) {
-    text = (text || '').trim(); if (!text || busy) return; X.track('chat:msg'); busy = true; qr.innerHTML = ''; inp.value = '';
+    text = (text || '').trim(); if (!text || busy) return;
+    if (gateOn() && !tk() && userTurns >= X.cfg.gate.chatFreeMsgs) { askJoin(text); return; }
+    X.track('chat:msg'); busy = true; qr.innerHTML = ''; inp.value = '';
     add('user', text); msgs.push({ role: 'user', content: text }); userTurns++; save();
     const typing = add('assistant typing', '…'); typing.innerHTML = '<i></i><i></i><i></i>';
-    const r = await post('/api/chat', { sid, lang: (window.SapphireLang && window.SapphireLang.get()) || 'en', messages: msgs.slice(-14) }, 45000);
+    const r = await post('/api/chat', { sid, ticket: tk(), lang: (window.SapphireLang && window.SapphireLang.get()) || 'en', messages: msgs.slice(-14) }, 45000);
     typing.remove(); busy = false;
     if (r.ok) {
       msgs.push({ role: 'assistant', content: r.data.reply }); save(); add('assistant', r.data.reply);
       if (r.data.lead_saved) { leadSaved = true; store.set('sapphire_chat_lead', '1'); store.lset('sapphire_lead', '1'); leadBox.hidden = false; leadBox.innerHTML = '<p class="fmsg ok">✓ Request sent to the SAPPHIRE team. They will confirm shortly.</p>'; }
       else maybeLead();
-    } else { msgs.pop(); userTurns--; save(); add('assistant', errText(r.data)); const a = document.createElement('a'); a.className = 'btn btn-wa sm'; a.target = '_blank'; a.rel = 'noopener'; a.href = waLink('Hello SAPPHIRE, I have a question.'); a.textContent = 'Chat on WhatsApp'; list.appendChild(a); }
+    } else if (r.data && r.data.error === 'join_required') { msgs.pop(); userTurns--; save(); mem.clear(); askJoin(text); } else { msgs.pop(); userTurns--; save(); add('assistant', errText(r.data)); const a = document.createElement('a'); a.className = 'btn btn-wa sm'; a.target = '_blank'; a.rel = 'noopener'; a.href = waLink('Hello SAPPHIRE, I have a question.'); a.textContent = 'Chat on WhatsApp'; list.appendChild(a); }
   }
   $('.chat-fab', el).onclick = () => (box.hidden ? open() : close());
   $('.cx', el).onclick = close; $('button', tip).onclick = () => { tip.hidden = true; store.set('sapphire_tip', '1'); };
@@ -99,6 +123,18 @@ function initStudio() {
   $('#studioTitle').textContent = X.cfg.studio.title; $('#studioIntro').textContent = X.cfg.studio.intro;
   const st = { mode: 'bridal', occ: '', vibe: '', hair: '', tone: '', jewel: new Set(), photo: null };
   const form = $('#studioForm'), out = $('#studioOut');
+  const gateBox = document.createElement('div'); form.parentNode.insertBefore(gateBox, form);
+  const left = () => { const m = mem.get(); return m && m.studioLeft != null ? m.studioLeft : 0; };
+  function gateUI() {
+    if (!gateOn()) { gateBox.innerHTML = ''; form.hidden = false; return; }
+    const m = mem.get(); const N = X.cfg.gate.studioFree;
+    if (m) { form.hidden = false; gateBox.innerHTML = `<p class="gnote">Hi ${esc(m.name)} 👋 You have <b>${left()}</b> free look plan${left() === 1 ? '' : 's'} left.</p>`; if (left() <= 0) { form.hidden = true; gateBox.innerHTML += limitHtml(); } return; }
+    form.hidden = true;
+    gateBox.innerHTML = `<div class="gate"><h3>Get your free personal look plan</h3><ul><li>🎨 A colour palette matched to your outfit and undertone</li><li>💄 Makeup, hair, nails and mehendi ideas for your occasion</li><li>📸 A shareable look card you can send to family</li></ul><p class="steps"><b>How it works:</b> 1) Tell us your name and mobile number. 2) Create up to <b>${N} free look plans</b>. 3) If you like one, our artists can make it real — no pressure, no spam.</p></div>`;
+    gateBox.querySelector('.gate').appendChild(joinForm({ label: 'Unlock my free looks', onJoined: gateUI }));
+  }
+  const limitHtml = () => `<div class="gate"><p>You have used your free looks 🎉 Want the real thing? Our artists will refine your favourite look at a free consultation.</p><a class="btn btn-gold" href="#contact">Book a consultation</a> <a class="btn btn-ghost-d" target="_blank" rel="noopener" href="${esc(waLink('Hello SAPPHIRE! I tried the AI Style Studio and would like to book a consultation.'))}">WhatsApp us</a></div>`;
+  gateUI();
   const chips = (arr, key, multi) => arr.map((v) => `<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   function draw() {
     const M = MODES[st.mode];
@@ -123,11 +159,14 @@ function initStudio() {
     X.track('studio:generate'); btn.disabled = true; const msgs = ['Reading your occasion…', 'Choosing your palette…', 'Matching jewellery & outfit…', 'Styling your hair…', 'Adding the finishing touches…']; let i = 0;
     out.innerHTML = '<div class="studio-load"><div class="spin"></div><p id="stMsg">' + msgs[0] + '</p></div>'; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const iv = setInterval(() => { i = (i + 1) % msgs.length; const m = $('#stMsg'); if (m) m.textContent = msgs[i]; }, 2200);
-    const body = { lang: (window.SapphireLang && window.SapphireLang.get()) || 'en', mode: st.mode, inputs: { occasion: st.occ, outfit: fd.get('outfit'), jewellery: [...st.jewel].join(', '), undertone: st.tone, vibe: st.vibe, hair: st.hair, notes: fd.get('notes') } };
+    const body = { ticket: tk(), lang: (window.SapphireLang && window.SapphireLang.get()) || 'en', mode: st.mode, inputs: { occasion: st.occ, outfit: fd.get('outfit'), jewellery: [...st.jewel].join(', '), undertone: st.tone, vibe: st.vibe, hair: st.hair, notes: fd.get('notes') } };
     if (st.photo) body.image = { media_type: st.photo.media_type, data: st.photo.data };
     const r = await post('/api/style', body, 70000); clearInterval(iv); btn.disabled = false;
+    if (!r.ok && r.data && r.data.error === 'join_required') { mem.clear(); out.innerHTML = ''; gateUI(); return; }
+    if (!r.ok && r.data && r.data.error === 'limit_reached') { const m = mem.get(); if (m) { m.studioLeft = 0; mem.set(m); } out.innerHTML = ''; gateUI(); return; }
     if (!r.ok) { out.innerHTML = '<p class="fmsg err">' + esc(errText(r.data)) + '</p><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, I want help planning my look.')) + '">Chat on WhatsApp</a>'; return; }
-    render(r.data);
+    { const m = mem.get(); if (m && r.data.studio_left != null) { m.studioLeft = r.data.studio_left; mem.set(m); } }
+    render(r.data); gateUI();
   };
   function render(p) {
     const svc = X.C.services.find((s) => s.slug === p.recommended_service_slug) || X.C.services[0];
