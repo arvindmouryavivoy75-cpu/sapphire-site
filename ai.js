@@ -62,7 +62,7 @@ function initChat() {
     text = (text || '').trim(); if (!text || busy) return; X.track('chat:msg'); busy = true; qr.innerHTML = ''; inp.value = '';
     add('user', text); msgs.push({ role: 'user', content: text }); userTurns++; save();
     const typing = add('assistant typing', '…'); typing.innerHTML = '<i></i><i></i><i></i>';
-    const r = await post('/api/chat', { sid, messages: msgs.slice(-14) }, 45000);
+    const r = await post('/api/chat', { sid, lang: (window.SapphireLang && window.SapphireLang.get()) || 'en', messages: msgs.slice(-14) }, 45000);
     typing.remove(); busy = false;
     if (r.ok) {
       msgs.push({ role: 'assistant', content: r.data.reply }); save(); add('assistant', r.data.reply);
@@ -123,7 +123,7 @@ function initStudio() {
     X.track('studio:generate'); btn.disabled = true; const msgs = ['Reading your occasion…', 'Choosing your palette…', 'Matching jewellery & outfit…', 'Styling your hair…', 'Adding the finishing touches…']; let i = 0;
     out.innerHTML = '<div class="studio-load"><div class="spin"></div><p id="stMsg">' + msgs[0] + '</p></div>'; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const iv = setInterval(() => { i = (i + 1) % msgs.length; const m = $('#stMsg'); if (m) m.textContent = msgs[i]; }, 2200);
-    const body = { mode: st.mode, inputs: { occasion: st.occ, outfit: fd.get('outfit'), jewellery: [...st.jewel].join(', '), undertone: st.tone, vibe: st.vibe, hair: st.hair, notes: fd.get('notes') } };
+    const body = { lang: (window.SapphireLang && window.SapphireLang.get()) || 'en', mode: st.mode, inputs: { occasion: st.occ, outfit: fd.get('outfit'), jewellery: [...st.jewel].join(', '), undertone: st.tone, vibe: st.vibe, hair: st.hair, notes: fd.get('notes') } };
     if (st.photo) body.image = { media_type: st.photo.media_type, data: st.photo.data };
     const r = await post('/api/style', body, 70000); clearInterval(iv); btn.disabled = false;
     if (!r.ok) { out.innerHTML = '<p class="fmsg err">' + esc(errText(r.data)) + '</p><a class="btn btn-wa sm" target="_blank" rel="noopener" href="' + esc(waLink('Hello SAPPHIRE, I want help planning my look.')) + '">Chat on WhatsApp</a>'; return; }

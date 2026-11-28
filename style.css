@@ -111,3 +111,6 @@ form.mini{display:flex;flex-direction:column;gap:8px;margin-top:10px}form.mini i
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calg b{font-size:.7rem;color:var(--mut)}.calg button{border:0;background:#f4efe3;border-radius:8px;aspect-ratio:1;cursor:pointer;font:inherit}.calg button.off{background:#f0f0f0;color:#bbb;text-decoration:line-through;cursor:not-allowed}.calg button.on,.calg button:not(.off):hover{background:var(--navy);color:#fff}
 .cald{font-size:.72rem;color:var(--mut);margin:10px 0 0}.cald i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;background:#f4efe3}.cald i.busy{background:#e5e5e5}.bk-form select,.bk-form input:not([name]){width:100%;padding:11px;border:1px solid #cfd6e6;border-radius:10px;font:inherit;margin-top:6px}
 @media(max-width:760px){.bk-wrap{grid-template-columns:1fr}}
+
+.lang{display:flex;gap:2px;margin:0 10px;border:1px solid #d9d2c0;border-radius:999px;padding:2px}.lang button{border:0;background:none;padding:4px 9px;border-radius:999px;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;color:var(--navy)}.lang button.on{background:var(--navy);color:#fff}
+@media(max-width:900px){.lang{margin:0 6px}}
