@@ -137,10 +137,10 @@ form.mini input[type=checkbox],.sform input[type=checkbox]{width:auto!important;
 .dc-res h3,.dc-res p{color:#081530!important}.dc-res p{color:#445!important}.dc-res .fmsg{color:#0a7a50}
 
 /* nav fit with the wider logo + install pill placement */
-.nav nav a,.nav .btn{white-space:nowrap}.nav .logo img{height:40px;width:auto;display:block}
+.nav nav a,.nav .btn{white-space:nowrap}.nav .logo img{height:52px;width:auto;display:block}
 @media(min-width:901px) and (max-width:1700px){.nav{gap:14px;padding:10px 20px}.nav nav{gap:14px;font-size:.8rem}.nav .btn{padding:11px 18px;font-size:.82rem}}
-@media(min-width:901px) and (max-width:1250px){.nav nav{gap:10px;font-size:.76rem}.nav .logo img{height:34px}}
-@media(max-width:900px){.nav .logo img{height:44px}}
+@media(min-width:901px) and (max-width:1250px){.nav nav{gap:10px;font-size:.76rem}.nav .logo img{height:46px}}
+@media(max-width:900px){.nav .logo img{height:46px}}
 .pwa-pill{left:16px;transform:none;bottom:20px;max-width:calc(100vw - 100px)}
 @media(max-width:760px){.pwa-pill{bottom:84px;left:12px;font-size:.8rem;padding:8px 12px}}
 
