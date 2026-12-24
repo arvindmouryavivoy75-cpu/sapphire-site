@@ -451,6 +451,7 @@ function initInstall() {
 }
 
 window.SapphireAI = {
+  track(ev) { try { if (X && X.track) X.track(ev); } catch (e) {} },
   init(ctx) {
     X = ctx; const f = (X.cfg && X.cfg.features) || null; if (!f) return;
     initTrack();
