@@ -1,4 +1,4 @@
-/* SAPPHIRE language switcher: English / हिन्दी / मराठी. Translates interface text; service & journal content stays as written in admin. */
+/* SAPPHIRE language switcher: English / हिन्दी / मराठी. Translates the whole page: built-in words first, then the automatic dictionary from the server. */
 (function () {
 const D = {
 hi: {
@@ -19,26 +19,52 @@ const orig = new WeakMap(), origAttr = new WeakMap(); let lang = 'en';
 try { lang = localStorage.getItem('sapphire_lang') || 'en'; } catch (e) {}
 if (!D[lang]) lang = 'en';
 const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
-function tx(node) {
-  const v = node.nodeValue; if (!v || !v.trim()) return;
-  let o = orig.get(node); if (o === undefined) { o = v; orig.set(node, o); } else if (D[lang] && D[lang][v.trim()] === undefined && v.trim() !== o.trim() && !isTr(v)) { o = v; orig.set(node, o); }
-  const t = o.trim();
-  if (lang === 'en') { if (node.nodeValue !== o) node.nodeValue = o; return; }
-  const r = D[lang][t]; if (r) { const m = /^(\s*)[\s\S]*?(\s*)$/.exec(o); node.nodeValue = m[1] + r + m[2]; } else if (node.nodeValue !== o) node.nodeValue = o;
+/* extra dictionary built automatically by the server for all admin content and interface text */
+const X = {}, XL = {}, loading = {}, API = (window.SAPPHIRE_API || '').replace(/\/$/, '');
+const isTr = (v) => /[\u0900-\u097F]/.test(v);
+const sq = (s) => String(s).replace(/\s+/g, ' ').trim();
+const norm = (s) => { const n = []; const k = sq(s).replace(/\d+/g, (m) => { n.push(m); return '{' + n.length + '}'; }); return [k, n]; };
+const DT = { hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'], mr: ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर', 'सोम', 'मंगळ', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'] };
+const DN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DRE = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|Mon(?:day)?|Tue(?:s|sday)?|Wed(?:nesday)?|Thu(?:rs|rsday)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\b/g;
+function one(s) {
+  const d = D[lang] || {}, x = X[lang] || {}, l = XL[lang] || {}; let r = d[s] || d[sq(s)]; if (r) return r;
+  const [k, n] = norm(s); r = x[k] || l[k.toLowerCase()]; return r ? r.replace(/\{(\d+)\}/g, (m, a) => n[a - 1] === undefined ? m : n[a - 1]) : null;
 }
-const isTr = (v) => /[ऀ-ॿ]/.test(v);
+function look(s, deep) {
+  s = s.trim(); if (!s) return null; let r = one(s); if (r) return r; if (lang === 'en') return null;
+  if (DT[lang] && /[A-Za-z]/.test(s) && !/[A-Za-z]{2}/.test(s.replace(DRE, '').replace(/\b(AM|PM)\b/g, ''))) return s.replace(DRE, (m) => DT[lang][DN.indexOf(m.slice(0, 3).toLowerCase())]);
+  deep = deep || 0; if (deep > 2) return null;
+  const w = /^([“"'(☐•✦✓\-–—*\s]*)([\s\S]*?)([”"')\s:：→✨.]*)$/.exec(s); if (w && w[2] && w[2] !== s && (r = look(w[2], deep + 1))) return w[1] + r + w[3];
+  for (const sep of [' · ', ' • ', ' | ', ' > ', ': ', ', ']) if (s.includes(sep)) { let hit = 0; const o = s.split(sep).map((q) => { const t = look(q, deep + 1); if (t) hit++; return t || (/[A-Za-z]{2}/.test(q) ? null : q); }); if (hit && !o.includes(null)) return o.join(sep); }
+  return null;
+}
+function load(l) {
+  if (!API || loading[l] || (l === 'en' && !needEn)) return; loading[l] = 1; const put = (j) => { X[l] = j; const m = XL[l] = {}; for (const k in j) m[k.toLowerCase()] = j[k]; apply(); document.dispatchEvent(new Event('sapphire:dict')); };
+  try { const c = localStorage.getItem('sapphire_dict_' + l); if (c) put(JSON.parse(c)); } catch (e) {}
+  fetch(API + '/api/i18n/' + l).then((r) => r.ok ? r.json() : null).then((j) => { if (!j) return; put(j); try { localStorage.setItem('sapphire_dict_' + l, JSON.stringify(j)); } catch (e) {} }).catch(() => { loading[l] = 0; });
+}
+let needEn = 0;
+function tx(node) {
+  const v = node.nodeValue; if (!v || !v.trim()) return; const pn = node.parentNode;
+  let st = orig.get(node); if (!st || (v !== st.t && v !== st.o)) { st = { o: v, t: v }; orig.set(node, st); }
+  if (pn && pn.nodeName === 'OPTION' && !pn.hasAttribute('value')) pn.setAttribute('value', sq(st.o));
+  let out = st.o;
+  if (lang !== 'en' ? !isTr(st.o) || (X[lang] && one(st.o)) : isTr(st.o)) { if (lang === 'en' && !needEn && !(pn && pn.closest && pn.closest('#lang'))) { needEn = 1; load('en'); } const r = look(st.o); if (r) { const m = /^(\s*)[\s\S]*?(\s*)$/.exec(st.o); out = m[1] + r + m[2]; } }
+  st.t = out; if (v !== out) node.nodeValue = out;
+}
 function walk(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentNode && SKIP[n.parentNode.nodeName] ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   const nodes = []; while (w.nextNode()) nodes.push(w.currentNode); nodes.forEach(tx);
-  if (root.querySelectorAll) root.querySelectorAll('[placeholder]').forEach((el) => { let o = origAttr.get(el); if (o === undefined) { o = el.getAttribute('placeholder'); origAttr.set(el, o); } const r = lang === 'en' ? o : D[lang][o]; el.setAttribute('placeholder', r || o); });
+  if (root.querySelectorAll) root.querySelectorAll('[placeholder]').forEach((el) => { let o = origAttr.get(el); if (o === undefined) { o = el.getAttribute('placeholder'); origAttr.set(el, o); } const r = lang === 'en' ? o : look(o); el.setAttribute('placeholder', r || o); });
 }
 let busy = false, timer;
-function apply() { busy = true; walk(document.body); document.documentElement.lang = lang === 'en' ? 'en' : lang; document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang)); busy = false; }
-function set(l) { lang = D[l] ? l : 'en'; try { localStorage.setItem('sapphire_lang', lang); } catch (e) {} apply(); document.dispatchEvent(new Event('sapphire:lang')); }
-window.SapphireLang = { get: () => lang, set, t: (s) => (lang !== 'en' && D[lang] && D[lang][s]) || s };
+function apply() { if (!document.body) return; busy = true; walk(document.body); document.documentElement.lang = lang === 'en' ? 'en' : lang; document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang)); busy = false; }
+function set(l) { lang = D[l] ? l : 'en'; try { localStorage.setItem('sapphire_lang', lang); } catch (e) {} apply(); load(lang); document.dispatchEvent(new Event('sapphire:lang')); }
+window.SapphireLang = { get: () => lang, set, t: (s) => (lang !== 'en' && look(String(s))) || s, lines: (x) => lang === 'en' ? x : String(x).split('\n').map((q) => { const m = /^(\s*(?:-\s+|\d{1,2}:\d{2} [AP]M - )?)([\s\S]*)$/.exec(q); return m[1] + (look(m[2]) || m[2]); }).join('\n') };
 document.addEventListener('DOMContentLoaded', () => {
   const bar = document.getElementById('lang'); if (bar) bar.onclick = (e) => { const b = e.target.closest('button'); if (b) set(b.dataset.l); };
-  new MutationObserver(() => { if (busy || lang === 'en') return; clearTimeout(timer); timer = setTimeout(apply, 120); }).observe(document.body, { childList: true, subtree: true });
-  setTimeout(apply, 600); setTimeout(apply, 2500);
+  new MutationObserver(() => { if (busy || (lang === 'en' && !needEn)) return; clearTimeout(timer); timer = setTimeout(apply, 40); }).observe(document.body, { childList: true, subtree: true });
+  load(lang); setTimeout(apply, 600); setTimeout(apply, 2500);
 });
 })();

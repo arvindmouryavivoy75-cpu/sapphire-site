@@ -30,7 +30,7 @@ function init(){
   document.querySelectorAll('#svcGrid .card').forEach(c=>{c.onclick=()=>openSvc(+c.dataset.i);c.onkeydown=e=>{if(e.key==='Enter')openSvc(+c.dataset.i)}});
   $('#fService').innerHTML='<option value="">Select a service</option>'+C.services.map(s=>'<option>'+esc(s.title)+'</option>').join('')+'<option>Customized Bridal / Family Package Enquiry</option>';
   // gallery
-  drawGal();drawShop();openNail();window.addEventListener('hashchange',openNail);new MutationObserver(()=>{if($('#modal').hidden&&/^#nail=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});document.addEventListener('sapphire:lang',()=>{drawGal();drawShop()});
+  drawGal();drawShop();openNail();window.addEventListener('hashchange',openNail);new MutationObserver(()=>{if($('#modal').hidden&&/^#nail=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});['sapphire:lang','sapphire:dict'].forEach(v=>document.addEventListener(v,()=>{drawGal();drawShop()}));
   $('#aud').onclick=e=>{const b=e.target.closest('button');if(!b)return;gA=b.dataset.a;gS='all';drawGal()};
   $('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;gS=b.dataset.s;drawGal()};
   // packages
@@ -135,11 +135,11 @@ function openPost(i){const j=C.journal[i];$('#mbody').innerHTML='<div class="mt"
 
 function lookFinder(){
   const L=C.lookFinder,box=$('#lfbox');let occ='',vibe='';
-  const q1=()=>{box.innerHTML='<span class="step-n">QUESTION 1 OF 2</span><h3>What are you celebrating?</h3><div class="opts">'+L.occasions.map(o=>'<button>'+esc(o)+'</button>').join('')+'</div>';box.querySelectorAll('button').forEach(b=>b.onclick=()=>{occ=b.textContent;q2()})};
-  const q2=()=>{box.innerHTML='<span class="step-n">QUESTION 2 OF 2</span><h3>Which vibe feels like you?</h3><div class="opts">'+L.vibes.map(o=>'<button>'+esc(o)+'</button>').join('')+'</div>';box.querySelectorAll('button').forEach(b=>b.onclick=()=>{vibe=b.textContent;res()})};
+  const q1=()=>{box.innerHTML='<span class="step-n">QUESTION 1 OF 2</span><h3>What are you celebrating?</h3><div class="opts">'+L.occasions.map(o=>'<button>'+esc(o)+'</button>').join('')+'</div>';box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{occ=L.occasions[i];q2()})};
+  const q2=()=>{box.innerHTML='<span class="step-n">QUESTION 2 OF 2</span><h3>Which vibe feels like you?</h3><div class="opts">'+L.vibes.map(o=>'<button>'+esc(o)+'</button>').join('')+'</div>';box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{vibe=L.vibes[i];res()})};
   const res=()=>{const m=L.map[occ]||{},s=C.services.find(x=>x.slug===m.service)||C.services[0],p=C.packages.find(x=>x.id===m.pkg),g=C.gallery.find(x=>x.category===s.galleryCategory)||{image:s.image};
     const msg='Hello SAPPHIRE! I took the Look Finder: Occasion – '+occ+'; Vibe – '+vibe+'. Suggested: '+s.title+(p?' / '+p.name:'')+'. I would like to book.';
-    box.innerHTML='<div class="res"><img src="'+esc(s.image)+'" alt=""><div><span class="step-n">YOUR SAPPHIRE MATCH</span><h3>'+esc(s.title)+'</h3><p>For <b>'+esc(occ)+'</b> with a <b>'+esc(vibe)+'</b> feel: '+esc(L.tips[vibe]||'')+'</p>'+(p?'<p>Perfect with <b>'+esc(p.name)+'</b>.</p>':'')+'<div class="cta"><a class="btn btn-gold" target="_blank" rel="noopener" href="'+wa(msg)+'">Send to SAPPHIRE on WhatsApp</a><button class="btn btn-ghost" id="lfr">Start over</button></div></div></div>';$('#lfr').onclick=q1};
+    box.innerHTML='<div class="res"><img src="'+esc(s.image)+'" alt=""><div><span class="step-n">YOUR SAPPHIRE MATCH</span><h3>'+esc(s.title)+'</h3><p><b>'+esc(occ)+'</b> · <b>'+esc(vibe)+'</b></p><p>'+esc(L.tips[vibe]||'')+'</p>'+(p?'<p><span>Goes well with:</span> <b>'+esc(p.name)+'</b></p>':'')+'<div class="cta"><a class="btn btn-gold" target="_blank" rel="noopener" href="'+wa(msg)+'">Send to SAPPHIRE on WhatsApp</a><button class="btn btn-ghost" id="lfr">Start over</button></div></div></div>';$('#lfr').onclick=q1};
   q1();
 }
 
